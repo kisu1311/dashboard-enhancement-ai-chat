@@ -91,27 +91,32 @@ jobs:
       # Environments -> github-pages) or wait for GitHub to time it out.
       - uses: actions/deploy-pages@v5
         id: deployment
-      - name: Post the preview link on the pull request
-        if: github.event_name == 'pull_request_target'
+      # Every run refreshes the comment on EVERY open PR, not only the PR that triggered
+      # it: the concurrency queue keeps only the newest pending run, so a PR's own run
+      # can be cancelled while a later run is the one that actually publishes its copy.
+      - name: Post the preview link on each open pull request
         env:
-          N: ${{ github.event.pull_request.number }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-          ACTION: ${{ github.event.action }}
           BASE: ${{ steps.deployment.outputs.page_url }}
+          CLOSED: ${{ github.event_name == 'pull_request_target' && github.event.action == 'closed' && github.event.pull_request.number || '' }}
         run: |
           MARK='<!-- pr-preview -->'
-          if [ "$ACTION" = "closed" ]; then
-            BODY="$MARK
-          **Preview removed** — this pull request is closed."
-          else
-            BODY="$MARK
-          **Live preview:** ${BASE}pr-${N}/
+          upsert() {
+            ID=$(gh api "repos/$REPO/issues/$1/comments" --paginate --jq ".[] | select(.body | startswith(\"$MARK\")) | .id" | head -1)
+            if [ -n "$ID" ]; then
+              gh api -X PATCH "repos/$REPO/issues/comments/$ID" -f body="$2" > /dev/null
+            else
+              gh api "repos/$REPO/issues/$1/comments" -f body="$2" > /dev/null
+            fi
+          }
+          for n in $(gh pr list -R "$REPO" --state open --limit 20 --json number --jq '.[].number'); do
+            [ -d "pr-$n" ] || continue
+            SHA=$(gh pr view "$n" -R "$REPO" --json headRefOid --jq .headRefOid)
+            upsert "$n" "$MARK
+          **Live preview:** ${BASE}pr-${n}/
 
           Updated for commit \`${SHA:0:7}\`. It refreshes on every push to this PR and is removed when the PR is closed."
-          fi
-          ID=$(gh api "repos/$REPO/issues/$N/comments" --paginate --jq ".[] | select(.body | startswith(\"$MARK\")) | .id" | head -1)
-          if [ -n "$ID" ]; then
-            gh api -X PATCH "repos/$REPO/issues/comments/$ID" -f body="$BODY" > /dev/null
-          else
-            gh api "repos/$REPO/issues/$N/comments" -f body="$BODY" > /dev/null
+          done
+          if [ -n "$CLOSED" ]; then
+            upsert "$CLOSED" "$MARK
+          **Preview removed** — this pull request is closed."
           fi
