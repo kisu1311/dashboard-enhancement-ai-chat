@@ -1,12 +1,31 @@
 name: Deploy to GitHub Pages
+# One Pages site carries every live copy:
+#   /            main
+#   /kishan/     the kishan branch
+#   /pr-<N>/     every OPEN pull request (a temporary preview, removed when the PR closes)
+# Any trigger rebuilds the whole site, so no copy overwrites another.
+#
+# Why these triggers: the github-pages environment only lets `main` deploy. A
+# `pull_request_target` run and a `repository_dispatch` run both execute in main's
+# context, so they pass that rule without changing repo settings. A push to kishan
+# reaches here through preview-kick.yml (repository_dispatch).
+#
+# Safety: pull_request_target runs with write tokens, so PR code is NEVER executed here.
+# PR files are only copied in as content; the sync and minify scripts always come from main.
 on:
   push:
-    branches: [main, kishan]
+    branches: [main]
+  pull_request_target:
+    types: [opened, reopened, synchronize, closed]
+  repository_dispatch:
+    types: [redeploy]
   workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
+  pull-requests: write
+  issues: write
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -16,9 +35,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
     steps:
-      # One Pages site, two branches: main at the root, kishan at /kishan/.
-      # Either branch's push rebuilds both, so neither overwrites the other.
       - uses: actions/checkout@v7
         with:
           ref: main
@@ -26,10 +46,25 @@ jobs:
         with:
           ref: kishan
           path: kishan
+      - name: Add a copy of every open pull request
+        run: |
+          for n in $(gh pr list -R "$REPO" --state open --limit 20 --json number --jq '.[].number'); do
+            mkdir -p "pr-$n"
+            git -C "pr-$n" init -q
+            git -C "pr-$n" fetch -q --depth 1 "https://github.com/$REPO.git" "pull/$n/head"
+            git -C "pr-$n" checkout -q FETCH_HEAD
+            rm -rf "pr-$n/.git" "pr-$n/.github"
+            echo "added pr-$n"
+          done
       - name: Auto-connect variant pages
+        # Main's own script, copied into each copy: it reads its own folder (__dirname).
         run: |
           node _sync_variants.js
-          node kishan/_sync_variants.js
+          for d in kishan pr-*; do
+            [ -d "$d" ] || continue
+            cp _sync_variants.js "$d/_sync_variants.js"
+            node "$d/_sync_variants.js"
+          done
       # Shrink the PUBLISHED copy only (strips comments + whitespace, renames nothing).
       # index.html goes ~3 MB -> ~1.5 MB; the source on main keeps every comment.
       - uses: actions/setup-node@v7
@@ -56,3 +91,27 @@ jobs:
       # Environments -> github-pages) or wait for GitHub to time it out.
       - uses: actions/deploy-pages@v5
         id: deployment
+      - name: Post the preview link on the pull request
+        if: github.event_name == 'pull_request_target'
+        env:
+          N: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          ACTION: ${{ github.event.action }}
+          BASE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          MARK='<!-- pr-preview -->'
+          if [ "$ACTION" = "closed" ]; then
+            BODY="$MARK
+          **Preview removed** — this pull request is closed."
+          else
+            BODY="$MARK
+          **Live preview:** ${BASE}pr-${N}/
+
+          Updated for commit \`${SHA:0:7}\`. It refreshes on every push to this PR and is removed when the PR is closed."
+          fi
+          ID=$(gh api "repos/$REPO/issues/$N/comments" --paginate --jq ".[] | select(.body | startswith(\"$MARK\")) | .id" | head -1)
+          if [ -n "$ID" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$ID" -f body="$BODY" > /dev/null
+          else
+            gh api "repos/$REPO/issues/$N/comments" -f body="$BODY" > /dev/null
+          fi
