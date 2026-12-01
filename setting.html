@@ -17327,6 +17327,30 @@ obs-banner.mralimh[hidden]{display:none!important}   /* an author display rule b
 .stcdr:has(#mraFormDs) .stcdrh,.stcdr:has(#mycFormDs) .stcdrh{padding:0 16px;font-size:18px;font-weight:500;color:var(--page-text-color)}
 .stcdr:has(#mraFormDs) .stcdrb,.stcdr:has(#mycFormDs) .stcdrb{padding:15px 16px}
 .stcdr:has(#mraFormDs) .stcdrf,.stcdr:has(#mycFormDs) .stcdrf{padding:14px 16px}
+/* Create Credential Profile (Discovery Profile) — sized as measured on the live build: the drawer is 40vw, a 52px title strip at 20px/500, 16px side padding, two 275px columns 32px apart, rows on a 73px pitch, an 86px key box */
+.stcdr:has(#dpcfForm){width:40vw;min-width:560px;max-width:92vw}
+.stcdr:has(#dpcfForm) .stcdrh{height:52px;flex:0 0 52px;padding:0 16px;font-size:20px;font-weight:500;color:var(--page-text-color)}
+.stcdr:has(#dpcfForm) .stcdrb{padding:24px 16px 16px}
+.stcdr:has(#dpcfForm) .stcdrf{padding:14px 16px}
+#dpcfForm.dpsch .dpfr{column-gap:32px}
+#dpcfForm.dpsch .dpfr{grid-template-columns:repeat(2,minmax(0,1fr))}
+#dpcfForm textarea.dpin{min-height:86px}
+/* Create Credential Profile › Gnmi — modes, certificate fields and advanced settings, as on the OpManager credential form */
+#dpcfForm .dpgtabs{display:flex;gap:20px;border-bottom:1px solid var(--border);margin:0 0 -4px}
+#dpcfForm .dpgtab{border:0;background:transparent;padding:8px 0;font:inherit;font-size:12.8px;color:var(--text-dim);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+#dpcfForm .dpgtab.on{color:var(--page-text-color);font-weight:500;border-bottom-color:var(--page-text-color)}
+#dpcfForm .dpgnote{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 12px;border-radius:4px;background:var(--chip);font-size:12.8px;color:var(--text);line-height:1.5}
+#dpcfForm .dpgnote.warn{background:color-mix(in srgb,var(--yellow) 14%,transparent)}
+#dpcfForm .dpgh{margin:4px 0 0;padding-bottom:6px;border-bottom:1px solid var(--border);font-size:12.8px;font-weight:600;color:var(--page-text-color)}
+#dpcfForm .dpgchk{align-items:flex-start;gap:10px;margin:0;padding:10px 12px;border-radius:4px;background:var(--chip);font-size:12.8px;line-height:1.5}
+#dpcfForm .dpgchk b{font-weight:600}
+#dpcfForm .dpgfmt{margin-top:4px;font-size:11px;color:var(--text-dim)}
+#dpcfForm .dpgrad{display:flex;gap:24px;font-size:12.8px}
+#dpcfForm .dpgrad label{display:flex;align-items:center;gap:8px;cursor:pointer}
+#dpcfForm .dprd{width:14px;height:14px;border-radius:50%;border:1px solid var(--text-dim);display:inline-block;box-sizing:border-box}
+#dpcfForm .dprd.on{border:4px solid var(--page-text-color)}
+#dpcfForm .dpgadv{align-self:flex-start;font-size:12.8px;color:var(--info-text,var(--text));cursor:pointer;text-decoration:underline}
+#dpcfForm .dpgh2{display:grid;grid-template-columns:1fr 1fr 32px;gap:8px;margin-top:8px}
 .stcdrf:has(#mraFormFt) .mand{font-size:14px;color:var(--page-text-color)}
 #mraFormDs .mradsl,#mycFormDs .mradsl{font-size:14px;line-height:18px;color:var(--neutral-light,var(--text-dim))}
 #mraFormDs .mradsl i,#mycFormDs .mradsl i{margin-left:2px}
@@ -45059,15 +45083,50 @@ function dpHelpHTML(){
 
 /* ── Create Credential Profile — the live 682px drawer over a blurred backdrop ─────────────── */
 function dpCredForm(){
-  DP.cf = {name:'', proto:'SSH', user:'', pass:'', key:'', phrase:'', cli:false, ctp:'', ecmd:'', euser:'', epass:'', epp:'', eprompt:'', cmc:'', cpass:'', vrf:'', showPw:false, err:{}, tried:false};
+  const snmp = !!(DP.f && dpCatOf(DP.f.type) === 'Network');
+  DP.cf = {snmp, name:'', proto:snmp ? 'SNMP V1/V2c' : 'SSH', ver:'', comm:'', wcomm:'', secUser:'', secLvl:'', authProto:'', authPass:'', privProto:'', privPass:'', gMode:'one', gSub:'self', gAuto:true, gSrv:'', gSni:'', gCli:'', gDesc:'', gPort:'', gAdv:false, gTo:'30', gRetry:'0', gHdr:[{k:'', v:''}], user:'', pass:'', key:'', phrase:'', cli:false, ctp:'', ecmd:'', euser:'', epass:'', epp:'', eprompt:'', cmc:'', cpass:'', vrf:'', showPw:false, err:{}, tried:false};
   dpCfPaint(true);
 }
 function dpCfPaint(open){
   const C = DP.cf, E = C.err;
   const fi = (k, lab, req, inner) => `<div class="dpfi${E[k]?' err':''}" id="dpcf-${k}"><span class="dplab${req?' req':''}">${lab}</span>${inner}</div>`;
   const inp = (k, ph, type) => `<input class="dpin" type="${type||'text'}" placeholder="${dpEsc(ph||'')}" value="${dpEsc(C[k])}" oninput="dpCfIn('${k}',this.value)">`;
-  const body = `<div class="dpsch">
-    <div class="dpfr">${fi('name', 'Credential Profile Name', 1, inp('name', 'Must be unique'))}${fi('proto', 'Protocol', 1, `<div class="dpsel dis"><span class="v">SSH</span>${stcSvg('chevron-down','car')}</div>`)}</div>
+  const sel = (k, items) => `<div class="dpsel" onclick="dpCfPickOpt(event,'${k}',${dpEsc(JSON.stringify(items))})"><span class="v${C[k]?'':' ph'}">${C[k] || 'Select'}</span>${stcSvg('chevron-down','car')}</div>`;
+  const pwf = k => `<div class="dpnot"><input class="dpin" type="${C.showPw?'text':'password'}" value="${dpEsc(C[k])}" oninput="dpCfIn('${k}',this.value)"><button type="button" class="stcib" data-tip="Reset" onclick="dpCfIn('${k}','');dpCfPaint()">${stcSvg('lock-alt')}</button><button type="button" class="stcib" data-tip="${C.showPw?'Hide':'Show'}" onclick="DP.cf.showPw=!DP.cf.showPw;dpCfPaint()">${stcSvg('eye')}</button></div>`;
+  const v3 = C.proto === 'SNMP V3', lv = C.secLvl;
+  const gnmiHTML = () => {
+    const m = C.gMode;
+    const tab = (k, l) => `<button type="button" class="dpgtab${m === k ? ' on' : ''}" onclick="dpGSet('gMode','${k}')">${l}</button>`;
+    const chk = (k, label, sub) => `<label class="dpck dpgchk"><span class="stcck${C[k] ? ' on' : ''}" onclick="dpGSet('${k}',!DP.cf.${k})">${stcSvg('check')}</span><span><b>${label}</b> ${sub}</span></label>`;
+    const file = (k, lab, req) => fi(k, lab, req, `<div class="dpnot"><input class="dpin" readonly value="${dpEsc(C[k])}" onclick="dpGFile('${k}')"><button type="button" class="stbtn" onclick="dpGFile('${k}')">Browse</button></div><div class="dpgfmt">File format: .cer,.der,.crt,.pfx,.truststore,.keystore,.jks,.pem</div>`);
+    const note = {
+      one: `<b>One-Way TLS:</b> Client verified server, server checks credentials. Common for initial setups with username/password authentication.`,
+      mtls: '',
+      plain: `<b>Insecure Mode Warning:</b> This mode provides NO encryption or authentication. Traffic is sent in plain text. Use ONLY for lab testing on isolated network.`
+    }[m];
+    const noteBox = note ? `<div class="dpgnote${m === 'plain' ? ' warn' : ''}">${note}</div>` : '';
+    const client = m !== 'mtls' ? '' : `<div class="dpgrad"><label onclick="dpGSet('gSub','self')"><span class="dprd${C.gSub === 'self' ? ' on' : ''}"></span>Self-Signed Mode</label><label onclick="dpGSet('gSub','ca')"><span class="dprd${C.gSub === 'ca' ? ' on' : ''}"></span>External CA</label></div>
+      <h5 class="dpgh">Client Certificate Details</h5>
+      ${C.gSub === 'self' ? `<div class="dpgnote plain"><span><b>Self-Signed Mode:</b> Use this certificate to configure mTLS authentication on your network devices. Import it into your device's trusted certificate store.</span><button type="button" class="stbtn" onclick="toast('The client certificate is not generated in this prototype')">Download</button></div>` : `<div class="dpfr">${file('gCli', 'Client Certificate', 1)}</div>`}`;
+    const server = m === 'plain' ? '' : `<h5 class="dpgh">Server Certificate Details</h5>
+      ${chk('gAuto', 'Auto Fetch', 'Automatically retrieves the certificate directly from the devices during discovery and uses it to establish a trusted TLS relationship.')}
+      ${C.gAuto ? '' : `<div class="dpfr">${file('gSrv', 'Server Certificate', 1)}${fi('gSni', 'Hostname Override (SNI)', 0, inp('gSni', ''))}</div>`}`;
+    const hdr = C.gHdr.map((h, i) => `<div class="dpgh2"><input class="dpin" placeholder="Header Key" value="${dpEsc(h.k)}" oninput="DP.cf.gHdr[${i}].k=this.value"><input class="dpin" placeholder="Header Value" value="${dpEsc(h.v)}" oninput="DP.cf.gHdr[${i}].v=this.value"><button type="button" class="stcib" data-tip="${i === C.gHdr.length - 1 ? 'Add header' : 'Remove header'}" onclick="${i === C.gHdr.length - 1 ? 'dpGHdrAdd()' : `dpGHdrDel(${i})`}">${i === C.gHdr.length - 1 ? '+' : '&times;'}</button></div>`).join('');
+    const adv = `<a class="dpgadv" onclick="dpGSet('gAdv',!DP.cf.gAdv)">Advanced Settings</a>
+      ${C.gAdv ? `<div class="dpfr">${fi('gTo', 'Time Out (sec)', 0, inp('gTo', '', 'number'))}${fi('gRetry', 'Retry', 0, inp('gRetry', '', 'number'))}</div>
+      <h5 class="dpgh">Custom Headers</h5>${hdr}` : ''}`;
+    return `<div class="dpfr">${fi('gDesc', 'Description', 0, inp('gDesc', ''))}${fi('gPort', 'Port Number', 0, inp('gPort', '', 'number'))}</div>
+      <div class="dpgtabs">${tab('one', 'One-Way TLS')}${tab('mtls', 'Certificate Based (mTLS)')}${tab('plain', 'Plain Text')}</div>
+      ${noteBox}${client}${server}${adv}`;
+  };
+  const snmpRows = C.proto === 'Gnmi' ? gnmiHTML() : v3 ? `<div class="dpfr">${fi('secUser', 'Security User Name', 1, inp('secUser', ''))}${fi('secLvl', 'Security Level', 1, sel('secLvl', ['No Authentication No Privacy','Authentication No Privacy','Authentication Privacy']))}</div>
+    ${lv && lv !== 'No Authentication No Privacy' ? `<div class="dpfr">${fi('authProto', 'Authentication Protocol', 1, sel('authProto', ['MD5','SHA','SHA224','SHA256','SHA384','SHA512']))}${fi('authPass', 'Authentication Password', 1, pwf('authPass'))}</div>` : ''}
+    ${lv === 'Authentication Privacy' ? `<div class="dpfr">${fi('privProto', 'Privacy Protocol', 1, sel('privProto', ['DES','AES','AES192C','AES192','AES256C','AES256']))}${fi('privPass', 'Private Password', 1, pwf('privPass'))}</div>` : ''}`
+    : `<div class="dpfr">${fi('ver', 'Version', 1, sel('ver', ['v1','v2c']))}${fi('comm', 'Community', 1, pwf('comm'))}</div>
+    <div class="dpfr">${fi('wcomm', 'Write Community', 0, pwf('wcomm'))}</div>`;
+  const body = `<div class="dpsch" id="dpcfForm">
+    <div class="dpfr">${fi('name', 'Credential Profile Name', 1, inp('name', 'Must be unique'))}${fi('proto', 'Protocol', 1, C.snmp ? sel('proto', ['SNMP V1/V2c','SNMP V3','Gnmi']) : `<div class="dpsel dis"><span class="v">SSH</span>${stcSvg('chevron-down','car')}</div>`)}</div>
+    ${C.snmp ? snmpRows : `
     <div class="dpfr">${fi('user', 'User Name', 1, inp('user', 'User Name'))}${fi('pass', 'Password', 0, `<div class="dpnot"><input class="dpin" type="${C.showPw?'text':'password'}" placeholder="Password" value="${dpEsc(C.pass)}" oninput="dpCfIn('pass',this.value)"><button type="button" class="stcib" data-tip="Reset" onclick="dpCfIn('pass','');dpCfPaint()">${stcSvg('lock-alt')}</button><button type="button" class="stcib" data-tip="${C.showPw?'Hide':'Show'}" onclick="DP.cf.showPw=!DP.cf.showPw;dpCfPaint()">${stcSvg('eye')}</button></div>`)}</div>
     <div class="dpfr">${fi('key', 'SSH Key', 0, `<textarea class="dpin" placeholder="Paste the private key" oninput="dpCfIn('key',this.value)">${dpEsc(C.key)}</textarea>`)}${fi('phrase', 'Passphrase', 0, inp('phrase', 'Passphrase', 'password'))}</div>
     <label class="dpck" style="margin:2px 0 14px"><span class="stcck${C.cli?' on':''}" onclick="DP.cf.cli=!DP.cf.cli;dpCfPaint()">${stcSvg('check')}</span>Cli options</label>
@@ -45075,17 +45134,34 @@ function dpCfPaint(open){
       <div class="dpfr">${fi('euser', 'Enable User Name', 0, inp('euser', ''))}${fi('epass', 'Enable Password', 0, inp('epass', '', 'password'))}</div>
       <div class="dpfr">${fi('epp', 'Enable Password Prompt Pattern', 0, inp('epp', 'e.g. Password:')).replace('</span>', `<span class="dpinfo" data-tip="The prompt the device prints before it asks for the enable password">${stcSvg('info-circle')}</span></span>`)}${fi('eprompt', 'Enable Prompt', 1, inp('eprompt', 'e.g. #'))}</div>
       <div class="dpfr">${fi('cmc', 'Config Mode Command', 0, inp('cmc', 'configure terminal'))}${fi('cpass', 'Config Password', 0, inp('cpass', '', 'password'))}</div>
-      <div class="dpfr">${fi('vrf', 'VRF Name', 0, inp('vrf', ''))}</div>` : ''}
+      <div class="dpfr">${fi('vrf', 'VRF Name', 0, inp('vrf', ''))}</div>` : ''}`}
     <div class="dphmore">For more information: <a href="https://docs.motadata.com/observeops-docs/Adding%20and%20Managing%20Devices/credential-profile/" target="_blank" rel="noopener noreferrer">Credential Profile${stcSvg('external-link')}</a></div></div>`;
   const foot = `<span class="mand"><b>*</b> fields are mandatory</span><button class="stbtn" onclick="dpCredForm()">Reset</button><button class="stbtn" onclick="dpCfTest()">Test</button><button class="stbtn pri" onclick="dpCfSubmit()">Create Credentials Profile</button>`;
   if (open) stcDrOpen('Create Credential Profile', body, foot); else { document.getElementById('stcDrB').innerHTML = body; }
 }
 function dpCfIn(k, v){ const C = DP.cf; C[k] = v; if (C.tried){ dpCfValidate(); const el = document.getElementById('dpcf-' + k); if (el) el.classList.toggle('err', !!C.err[k]); } }
 function dpCfPick(ev){ stcPick(ev.currentTarget, {items:['SCP','SFTP','TFTP','FTP'].map(t => ({k:t, t})), cur:DP.cf.ctp, search:false, onPick:v => { DP.cf.ctp = v; dpCfPaint(); }, matchWidth:true}); }
+function dpGSet(k, v){ DP.cf[k] = v; if (k === 'gMode' || k === 'gSub' || k === 'gAuto'){ DP.cf.err = {}; } dpCfPaint(); }
+function dpGFile(k){ const i = document.createElement('input'); i.type = 'file'; i.accept = '.cer,.der,.crt,.pfx,.truststore,.keystore,.jks,.pem'; i.onchange = () => { if (i.files[0]){ DP.cf[k] = i.files[0].name; if (DP.cf.err) delete DP.cf.err[k]; dpCfPaint(); } }; i.click(); }
+function dpGHdrAdd(){ DP.cf.gHdr.push({k:'', v:''}); dpCfPaint(); }
+function dpGHdrDel(i){ DP.cf.gHdr.splice(i, 1); if (!DP.cf.gHdr.length) DP.cf.gHdr.push({k:'', v:''}); dpCfPaint(); }
+function dpCfPickOpt(ev, k, items){ stcPick(ev.currentTarget, {items:items.map(t => ({k:t, t})), cur:DP.cf[k], search:false, onPick:v => { DP.cf[k] = v; if (k === 'proto'){ DP.cf.err = {}; DP.cf.tried = false; } dpCfPaint(); }, matchWidth:true}); }
 function dpCfValidate(){
   const C = DP.cf; C.err = {};
   const n = C.name.trim().toLowerCase();
   if (!n || DP.creds.some(c => c.n.toLowerCase() === n)) C.err.name = 1;
+  if (C.snmp){
+    if (C.proto === 'Gnmi'){
+      if (C.gMode !== 'plain' && !C.gAuto && !C.gSrv) C.err.gSrv = 1;
+      if (C.gMode === 'mtls' && C.gSub === 'ca' && !C.gCli) C.err.gCli = 1;
+    }
+    else if (C.proto === 'SNMP V3'){
+      if (!C.secUser.trim()) C.err.secUser = 1; if (!C.secLvl) C.err.secLvl = 1;
+      if (C.secLvl && C.secLvl !== 'No Authentication No Privacy'){ if (!C.authProto) C.err.authProto = 1; if (!C.authPass) C.err.authPass = 1; }
+      if (C.secLvl === 'Authentication Privacy'){ if (!C.privProto) C.err.privProto = 1; if (!C.privPass) C.err.privPass = 1; }
+    } else { if (!C.ver) C.err.ver = 1; if (!C.comm) C.err.comm = 1; }
+    return !Object.keys(C.err).length;
+  }
   if (!C.user.trim()) C.err.user = 1;
   if (C.cli){ if (!C.ctp) C.err.ctp = 1; if (!C.eprompt.trim()) C.err.eprompt = 1; }
   return !Object.keys(C.err).length;
@@ -45095,7 +45171,7 @@ function dpCfValidate(){
 function dpCfTest(){ const C = DP.cf; C.tried = true; if (!dpCfValidate()){ dpCfPaint(); return; } toast(`“${C.name.trim()}” is complete — the live Test connects to a device; this prototype does not`); }
 function dpCfSubmit(){
   const C = DP.cf; C.tried = true; if (!dpCfValidate()){ dpCfPaint(); return; }
-  const rec = {id: DP.creds.reduce((m, x) => Math.max(m, x.id), 0) + 1, n:C.name.trim(), p:'SSH', u:C.user.trim()};
+  const rec = {id: DP.creds.reduce((m, x) => Math.max(m, x.id), 0) + 1, n:C.name.trim(), p:C.snmp ? (C.proto === 'Gnmi' ? 'Gnmi' : C.proto === 'SNMP V3' ? 'SNMP v3' : 'SNMP ' + C.ver) : 'SSH', u:C.snmp ? (C.proto === 'Gnmi' ? ({one:'One-Way TLS', mtls:'mTLS', plain:'Plain Text'})[C.gMode] : C.proto === 'SNMP V3' ? C.secUser.trim() : 'community') : C.user.trim()};
   DP.creds.push(rec);
   if (DP.f && Array.isArray(DP.f.v.cred) && !DP.f.v.cred.includes(rec.n)) DP.f.v.cred.push(rec.n);
   stcDrClose(); if (DP.f) dpRepaint(); toast(`Credential profile “${rec.n}” created and selected`);
