@@ -1,7 +1,7 @@
 name: Deploy to GitHub Pages
 on:
   push:
-    branches: [main]
+    branches: [main, kishan]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,9 +17,19 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      # One Pages site, two branches: main at the root, kishan at /kishan/.
+      # Either branch's push rebuilds both, so neither overwrites the other.
       - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/checkout@v7
+        with:
+          ref: kishan
+          path: kishan
       - name: Auto-connect variant pages
-        run: node _sync_variants.js
+        run: |
+          node _sync_variants.js
+          node kishan/_sync_variants.js
       # Shrink the PUBLISHED copy only (strips comments + whitespace, renames nothing).
       # index.html goes ~3 MB -> ~1.5 MB; the source on main keeps every comment.
       - uses: actions/setup-node@v7
