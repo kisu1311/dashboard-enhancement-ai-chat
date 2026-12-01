@@ -6,7 +6,7 @@
 <title>Motadata ObserveOps — Sidebar & Header Actions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
 /* ============ Design tokens (measured on live build 8.2.6 @192.0.2.71) ============ */
 :root{
@@ -9614,6 +9614,29 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
 .cplpg2 .kpc .rr{display:flex;align-items:center;gap:10px;margin:0;font-size:12.8px;color:var(--neutral-light)}
 .cplpg2 .kpc .rr .dv{width:1px;height:12px;background:var(--border-color)}
 .cplpg2 .kpc .rr b{font-size:13px;font-weight:600;margin-right:3px}
+/* (1 Dec 2026, request) Gauges view: tags gone, Pass | Fail moved to the header's right; the Compliance row shows the % in its band colour */
+.cplpg2 .kpc b.kpv{font:700 20px/1.2 var(--numeric-font-family,'JetBrains Mono',monospace)}
+/* Gauges 2: Failed resources at the footer's bottom right (1 Dec 2026) */
+.cplpg2.pgc .ft .sp{flex:1 1 auto}
+.cplpg2.pgc:not(.pcmin):not(.pc5) .gcn b{font-weight:800;font-size:28px}
+.cplpg2.pgc .kpc .lb.lb{font-size:14px}
+.cplpg2.pgc .kpc b.kpv.kpv{font-size:28px}   /* Gauges 2: the Compliance row +2px (request, 1 Dec 2026) */
+.cplpg2.pgc:not(.pcmin):not(.pc5) .gcn .gn{font-size:12px;font-weight:600}
+/* Gauges 2: every label on the card at 12px semibold (request, 1 Dec 2026) - Pass / Fail words, Compliance, the band names, Last scan + its value, Failed resources */
+.cplpg2.pgc .hd .rr > span,.cplpg2.pgc .kpc .lb,.cplpg2.pgc .ft,.cplpg2.pgc .ft .lb,.cplpg2.pgc .ft .frs{font-size:12px;font-weight:600}
+/* Gauges too (request, 1 Dec 2026): the same labels at 12px semibold */
+.cplpg2:not(.pcmin):not(.pc5) .hd .rr > span,.cplpg2:not(.pcmin):not(.pc5) .kpc .lb,.cplpg2:not(.pcmin):not(.pc5) .gcn .gn,.cplpg2:not(.pcmin):not(.pc5) .ft,.cplpg2:not(.pcmin):not(.pc5) .ft .lb{font-size:12px;font-weight:600}   /* Gauges 2: band names small, counts 24px (request, 1 Dec 2026) */   /* Gauges 2: posture counts at 800 (request, 1 Dec 2026) - JetBrains Mono 800 is loaded for this */
+.cplpg2:not(.pcmin):not(.pc5) .gcn .gn obs-severity,.cplpg2:not(.pcmin):not(.pc5) .gcn .gn > i,.cplpg2.pgc .ft .frs obs-severity{display:none}   /* Gauges + Gauges 2: no severity dots (request, 1 Dec 2026) - the counts carry the colour */   /* Gauges 2: no severity dots (request, 1 Dec 2026) - the counts carry the colour */
+.cplpg2.pgc .ft .frs{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--neutral-light);white-space:nowrap}
+.cplpg2.pgc .ft .frs b{font:800 24px/1 var(--numeric-font-family,'JetBrains Mono',monospace);color:var(--chart-indigo,#8b5cf6);margin-left:2px}
+.cplpg2.pgc .ft .frs.z{opacity:.45}
+.cplpg2:not(.pcmin):not(.pc5) .gcn b{font-weight:700;font-size:24px}   /* Gauges: the posture counts bold like the % (request, 1 Dec 2026) */
+/* (1 Dec 2026, request) Gauges: 'Failed resources' was cut - its column takes its own width, the four bands share the rest */
+.cplpg2:not(.pcmin):not(.pc5) .gcr{flex:0 0 auto}
+.cplpg2:not(.pcmin):not(.pc5) .gr4:has(.gcn){gap:10px}
+.cplpg2 .kpc .kpv.nd{color:var(--neutral-light)}
+/* (1 Dec 2026, request) the Compliance row was 14px under the header plus 12px padding and a 39px floor - now one 10px step either side */
+.cplpg2 .kpc.kpc{margin-top:10px;padding-bottom:4px;min-height:0}   /* 4px + the posture row's own 10px margin measures 10 to its painted top */
 /* (30 Nov 2026, request) the default card: policy name bold, posture names semibold, Pass / Fail (count and word) bold */
 .cplpg2:not(.pcmin):not(.pc5) .ttl b{font-weight:700}
 .cplpg2:not(.pcmin):not(.pc5) .gcn .gn{font-weight:600}
@@ -9648,20 +9671,22 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
 .cplpg2.pcmin .gcn b{font:600 13px/1.2 var(--numeric-font-family,'JetBrains Mono',monospace)}
 .cplpg2.pcmin .gr4 .gsep{align-self:stretch;height:auto;margin:2px 0}
 .cplpg2.pcmin .gcr{flex:0 0 auto;padding-left:0}
-:is(.cplpg2.pcmin,.cplpg2.pc5) .hd .rr{display:flex;align-items:center;gap:10px;margin:0;font-size:12.8px;color:var(--neutral-light);white-space:nowrap}
-:is(.cplpg2.pcmin,.cplpg2.pc5) .hd .rr .dv{width:1px;height:12px;background:var(--border-color)}
-:is(.cplpg2.pcmin,.cplpg2.pc5) .hd .rr b{font-size:13px;font-weight:600;margin-right:3px}
-:is(.cplpg2.pcmin,.cplpg2.pc5) .hd .rr.none{font-style:italic}
+.cplpg2 .hd .rr{display:flex;align-items:center;gap:10px;margin:0;font-size:12.8px;color:var(--neutral-light);white-space:nowrap}
+.cplpg2 .hd .rr .dv{width:1px;height:12px;background:var(--border-color)}
+.cplpg2 .hd .rr b{font-size:13px;font-weight:600;margin-right:3px}
+.cplpg2 .hd .rr.none{font-style:italic}
 .cplpg2.pcmin .gr4:has(.gcn){margin-top:14px}
 .cplpg2.pc5 .gr4:has(.gcn){margin-top:14px}
 .cplpg2.pc5 .gcn .gn{font-weight:600}
-.cplpg2.pc5 .gcn .gn i{display:none}   /* Compact 2: no severity dot before the name (27 Nov 2026) - the count is already in its colour */
+.cplpg2.pc5 .gcn .gn i,.cplpg2.pc5 .gcn .gn obs-severity{display:none}   /* Compact 2: no severity dot before the name (27 Nov 2026) - the count is already in its colour */
 /* Compact 2: the tags sit UNDER the policy name (27 Nov 2026), on the name's left edge, 4px below it; the icon tile centres on the pair */
 .cplpg2.pc5 .ttl .tg{display:flex;gap:4px;margin-top:4px;line-height:normal}
 .cplpg2.pc5 .ttl .tg obs-tag{flex:0 0 auto}
 .cplpg2.pc5 .ttl .tg obs-tag+obs-tag{margin-left:0}   /* .cplpb .hd obs-tag+obs-tag pulls header tags 4px together; under the name the 4px gap is wanted */
-.cplpg2.pc5 .hd .ic{flex:0 0 46px;height:46px}
-.cplpg2.pc5 .hd .ic svg{width:24px;height:24px}
+/* Compact 2: no tags under the name (1 Dec 2026, request), so the tile is back to one line's height - 32px with a 17px
+   glyph (the base .cplpb .ic) - centred with the name and the Pass | Fail line on the header's one row */
+.cplpg2.pc5 .hd .ic{flex:0 0 32px;height:32px}
+.cplpg2.pc5 .hd .ic svg{width:17px;height:17px}
 .cplpg2.pc5 .ft,.cplpg2.pc5 .ft .lb{font-weight:700}   /* Compact 2: the Last scan line in bold (30 Nov 2026) */
 .cplpg2.pc5 .ttl b{font-weight:700;font-size:14.5px}   /* Compact 2: the policy name in bold (27 Nov 2026) */
 .cplpg2.pc5 .hd .rr > span{font-weight:600}
@@ -19026,7 +19051,7 @@ const CPL = (() => {
   R.forEach(r => { r.fails = devs.filter(d => d.st[r.i] === 'F').length; r.planeIx = CPL_TREE.findIndex(p => cplTreeRules(p).includes(r.i)); });
   return { R, devs };
 })();
-let CPLS = { facets:true, pdView:'4' /* Option 4 is the final design and opens by default (7 Oct 2026; was Option 3) */, scView:'1', dvView:'cards6' /* Option 6 is the final device-page design and opens by default (7 Oct 2026) */, pcView:'g5', tab:'Overview', polView:'grid', polOpen:false, polQ:'', devQ:'', grp:'Rules', q:'', page:0, per:50, f:{}, dr:null, drTab:0, drPage:0, drQ:'', plOpen:{} };
+let CPLS = { facets:true, pdView:'4' /* Option 4 is the final design and opens by default (7 Oct 2026; was Option 3) */, scView:'1', dvView:'cards6' /* Option 6 is the final device-page design and opens by default (7 Oct 2026) */, pcView:'gauges' /* Gauges opens by default (request, 1 Dec 2026; was Compact 2) */, tab:'Overview', polView:'grid', polOpen:false, polQ:'', devQ:'', grp:'Rules', q:'', page:0, per:50, f:{}, dr:null, drTab:0, drPage:0, drQ:'', plOpen:{} };
 
 function cplInit(sub){
   const T = ['Overview','Policies','Explorer'];
@@ -19274,8 +19299,10 @@ function cplPolHTML(){
   return tb + `<div id="cplPolList">${cplPolListHTML(P, s, show)}</div>`;
 }
 function cplPolList(){ const P = CPL_DATA.policy; const el = document.getElementById('cplPolList'); if (el) el.innerHTML = cplPolListHTML(P, cplPolStats(), !CPLS.polQ || P.name.toLowerCase().includes(CPLS.polQ.toLowerCase())); }
+/* the demo + seeded policies the search box keeps (1 Dec 2026: search now filters them too, not only p1n) */
+function cplPcDemoList(){ const q = (CPLS.polQ || '').toLowerCase(); return q ? CPL_PC_DEMO.filter(d => (d.P.name + ' ' + d.P.type + ' ' + d.P.more.join(' ')).toLowerCase().includes(q)) : CPL_PC_DEMO; }
 function cplPolListHTML(P, s, show){
-  if (!show) return `<div class="cplempty" style="height:200px">No policies match “${cplEsc(CPLS.polQ)}”</div>`;
+  if (!show && !cplPcDemoList().length) return `<div class="cplempty" style="height:200px">No policies match “${cplEsc(CPLS.polQ)}”</div>`;
   /* ⚠️ DS COLOURS, VERIFIED (6 Oct 2026, measured in both themes): the posture palette was this file's own --green/--yellow/
      --orange/--red, which are NOT the DS severity values (e.g. #22c55e vs the DS --severity-clear #36d576). The card now
      reads the DS tokens — Secure --severity-clear · Moderate --severity-warning · Poor --severity-major · Vulnerable
@@ -19285,10 +19312,10 @@ function cplPolListHTML(P, s, show){
   const stk = s.post.filter(p => p[2]).map(p => `<i style="width:${cplPct(p[2], s.n)}%;background:var(${PSV[p[0]]})"></i>`).join('');
   const leg = s.post.map(p => `<span><i style="background:var(${PSV[p[0]]})"></i>${p[0]} ${p[2]}</span>`).join('');
   if (CPLS.polView === 'list') return `<table class="cpltbl"><thead><tr><th style="width:26%">Policy</th><th style="width:14%">Type</th><th style="width:22%">Compliance</th><th style="width:12%">Devices</th><th style="width:26%">Last scan</th></tr></thead>
-    <tbody><tr onclick="cplPolOpen()"><td class="nm" style="--c:${cplPctC(s.pct)}">${cplEsc(P.name)}</td><td><span class="cplpill">${P.type}</span></td>
-    <td><span class="cplcbar" style="--c:${cplPctC(s.pct)}"><span class="t"><i style="width:${s.pct}%"></i></span><b>${s.pct}%</b></span></td><td>${s.n}</td><td>${P.ago}</td></tr>${
+    <tbody>${show ? `<tr onclick="cplPolOpen()"><td class="nm" style="--c:${cplPctC(s.pct)}">${cplEsc(P.name)}</td><td><span class="cplpill">${P.type}</span></td>
+    <td><span class="cplcbar" style="--c:${cplPctC(s.pct)}"><span class="t"><i style="width:${s.pct}%"></i></span><b>${s.pct}%</b></span></td><td>${s.n}</td><td>${P.ago}</td></tr>` : ''}${
     /* the three DEMO policies as rows too (1 Dec 2026, request) — the same canned CPL_PC_DEMO the card views show; inert */
-    CPL_PC_DEMO.map(x => { const q = x.P, t = x.s, e = !t.n; return `<tr class="cpldemo"><td class="nm" style="--c:${e ? 'var(--neutral-light)' : cplPctC(t.pct)}" title="${cplEsc(q.name)}">${cplEsc(q.name)}</td><td><span class="cplpill">${q.type}</span></td>
+    cplPcDemoList().map(x => { const q = x.P, t = x.s, e = !t.n; return `<tr class="cpldemo"><td class="nm" style="--c:${e ? 'var(--neutral-light)' : cplPctC(t.pct)}" title="${cplEsc(q.name)}">${cplEsc(q.name)}</td><td><span class="cplpill">${q.type}</span></td>
     <td>${e ? '<span class="cplmuted">–</span>' : `<span class="cplcbar" style="--c:${cplPctC(t.pct)}"><span class="t"><i style="width:${t.pct}%"></i></span><b>${t.pct}%</b></span>`}</td><td>${e ? '–' : t.n.toLocaleString('en-US')}</td><td>${q.ago}</td></tr>`; }).join('')}</tbody></table>`;
   /* ⚠️ REVERTED to the original card on request (6 Oct 2026) — the obs-overview-card-shaped version (Benchmark, passed /
      failed checks, DS severity dots) was built and taken back out; its `.cplovc` CSS is kept, unreferenced. */
@@ -19297,10 +19324,10 @@ function cplPolListHTML(P, s, show){
   /* every card view (Bars · Gauges · Overview · Option 4, and the artifact's n2 / n3) is followed by the three DEMO cards
      (request, 27 Nov 2026: empty, half and overloaded data, "add in all option"). cplPcDemo renders the SAME card function
      against canned rules / devices, so each view shows exactly how it copes with no data and with too much. */
-  return `<div class="cplcards">${cplPcUnwrap(cplPcOne(P, s))}${CPL_PC_DEMO.map(cplPcDemo).join('')}</div>`;
+  return `<div class="cplcards">${show ? cplPcUnwrap(cplPcOne(P, s)) : ''}${cplPcDemoList().map(cplPcDemo).join('')}</div>`;
 }
 function cplPcOne(P, s){
-  if (CPLS.pcView === 'gauges' || CPLS.pcView === 'g4' || CPLS.pcView === 'g5') return cplPolCardGaugesHTML(P, s);
+  if (CPLS.pcView === 'gauges' || CPLS.pcView === 'gauges2' || CPLS.pcView === 'g4' || CPLS.pcView === 'g5') return cplPolCardGaugesHTML(P, s);
   if (CPLS.pcView === 'bars3') return cplPolCardEasyHTML(P, P.demo ? s : Object.assign({}, s, { n:12, pct:64, rp:54, rf:31, post:s.post.map((q, i) => [q[0], q[1], [4, 5, 2, 1][i]]) }));
   if (CPLS.pcView === 'overview') return cplPolCardOvHTML(P, s);
   if (CPLS.pcView === 'n2' || CPLS.pcView === 'n3') return cplPolCardDevHTML(P, s, CPLS.pcView);
@@ -19345,9 +19372,9 @@ function cplPolCardBarsHTML(P, s){
         const rep = s.rep != null ? s.rep : CPL.devs.filter(cplDevCont).length, pc = v => Math.round(cplPct(v, s.n));
         const seg = s.post.filter(p => p[2]).map(p => `<i style="width:${cplPct(p[2], s.n)}%;background:var(${PSV[p[0]]})" data-tip="${p[0]} · ${nf(p[2])} of ${nf(s.n)} devices · ${pc(p[2])}%"></i>`).join('');
         return `<div class="ps4"><div class="stk" role="img" aria-label="${s.post.map(p => `${p[0]} ${p[2]}`).join(', ')}">${seg}</div>
-          <div class="lg">${s.post.map(p => `<span class="c${p[2] ? '' : ' z'}" data-tip="${nf(p[2])} of ${nf(s.n)} devices · ${pc(p[2])}%"><i style="background:var(${PSV[p[0]]})"></i>${p[0]}<b>${nf(p[2])}</b></span>`).join('')}</div>
+          <div class="lg">${s.post.map(p => `<span class="c${p[2] ? '' : ' z'}" data-tip="${nf(p[2])} of ${nf(s.n)} devices · ${pc(p[2])}%"><obs-severity severity="${CPL_BAND_SEV[p[0]]}"></obs-severity>${p[0]}<b>${nf(p[2])}</b></span>`).join('')}</div>
           <div class="rp${rep ? '' : ' z'}" data-tip="Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)"><span class="k">Failed resources</span><span class="of">${nf(rep)} of ${nf(s.n)} devices</span></div></div>`; })()
-    : s.post.map(p => `<div class="c${p[2] ? '' : ' z'}"><span class="k"><i style="background:var(${PSV[p[0]]})"></i>${p[0]}</span><b>${nf(p[2])}</b></div>`).join('');
+    : s.post.map(p => `<div class="c${p[2] ? '' : ' z'}"><span class="k"><obs-severity severity="${CPL_BAND_SEV[p[0]]}"></obs-severity>${p[0]}</span><b>${nf(p[2])}</b></div>`).join('');
   /* OPTION 4 (30 Nov 2026, request): no "85 rules", no Compliance block (label · % · band tag · bar); Pass | Fail sits at the
      header's top right and the type tags move under the name. The Bars card (o4 false) is unchanged. */
   const o4 = CPLS.pcView === 'bars2', tags = `<obs-tag>${P.type}</obs-tag>${P.more.length ? `<obs-tag data-tip="${cplEsc(P.more.join(', '))}">+${P.more.length}</obs-tag>` : ''}`;
@@ -19405,7 +19432,7 @@ function cplPolCardDevHTML(P, s, v){
   return `<div class="cplcards"><div class="cplpc cplpb cplpd${v === 'n3' ? ' o3' : ''}" onclick="cplPolOpen()" tabindex="0" role="button" aria-label="Open policy ${cplEsc(P.name)}" onkeydown="if(event.key==='Enter')cplPolOpen()">
     ${hd}${body}${ft}</div></div>`;
 }
-const CPL_PC_VIEWS = JSON.stringify([{ value:'g5', label:'Compact 2' }, { value:'bars', label:'Bars' }, { value:'bars3', label:'Bars 2' } /* a copy of Bars (request, 1 Dec 2026) - the card carries .pb3 so it can diverge */, { value:'gauges', label:'Gauges' }, /* 'overview' moved to the Module Work artifact (30 Nov 2026) - cplPolCardOvHTML stays for its stage */ { value:'bars2', label:'Option 4' }, { value:'g4', label:'Compact' }]).replace(/"/g, '&quot;');
+const CPL_PC_VIEWS = JSON.stringify([{ value:'gauges', label:'Gauges' } /* first and default (request, 1 Dec 2026) */, { value:'gauges2', label:'Gauges 2' } /* a copy of Gauges (request, 1 Dec 2026) - the card carries .pgc so it can diverge */, { value:'g5', label:'Compact 2' }, { value:'bars', label:'Bars' }, { value:'bars3', label:'Bars 2' } /* a copy of Bars (request, 1 Dec 2026) - the card carries .pb3 so it can diverge */, /* 'overview' moved to the Module Work artifact (30 Nov 2026) - cplPolCardOvHTML stays for its stage */ { value:'bars2', label:'Option 4' }, { value:'g4', label:'Compact' }]).replace(/"/g, '&quot;');
 /* ⚠️ THE 'overview' CARD IS obs-overview-card's LAYOUT (DS v0.1.240, read off localhost:3000/overview-card, 6 Oct 2026 —
    its shadow CSS copied, not guessed). The ELEMENT is not in the vendored 0.1.166 bundle, so it is rebuilt from the parts
    that bundle has (obs-severity, obs-tag) on the card's own frame and classes:
@@ -19444,6 +19471,50 @@ const CPL_PC_DEMO = (() => { const st = (n, a) => ({ n, pct: n ? Math.floor(100 
     { host:'win', P:{ demo:'Half', name:'Windows Server 2022 Hardening', type:'Server', more:['Windows'], ts:'27 Nov 2026 10:14', ago:'2 hours ago' }, s:Object.assign(st(18, [6,5,4,3]), { rp:42, rf:43, rep:4 }) },
     { host:'core-sw', P:{ demo:'Overloaded', name:'CIS Cisco IOS XE 17.x Benchmark - Core and Distribution Switches, All Regions', type:'Network', more:['Router','Switch','Core','DC-East','DC-West','PCI-DSS'], ts:'27 Nov 2026 12:31', ago:'3 minutes ago' }, s:Object.assign(st(18078, [1203,2487,4512,9876]), { rp:1248, rf:18734, rep:6214 }) }
   ]; })();
+/* 50 MORE POLICIES (request, 1 Dec 2026: "we need to add 50 policy"). Generated deterministically (a seeded PRNG), so every
+   load shows the same 50 — names are real benchmark families, device counts small (8–240) so cplPcDemo's per-device build
+   stays cheap. Same shape as the three above, so every card view and the list view render them unchanged; inert like them. */
+(() => {
+  let x = 20261201; const r = () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const FAM = [
+    ['CIS Cisco IOS XE 16.x Benchmark','Network',['Router','Switch']], ['CIS Cisco NX-OS Benchmark','Network',['Switch','DC-East']],
+    ['CIS Juniper Junos Benchmark','Network',['Router']], ['CIS Palo Alto Firewall 10 Benchmark','Network',['Firewall','PCI-DSS']],
+    ['CIS Fortinet FortiGate Benchmark','Network',['Firewall']], ['CIS Check Point Firewall Benchmark','Network',['Firewall','DMZ']],
+    ['CIS F5 BIG-IP Benchmark','Network',['Load Balancer']], ['CIS Arista EOS Benchmark','Network',['Switch','Core']],
+    ['CIS Ubuntu Linux 22.04 LTS Benchmark','Server',['Linux']], ['CIS Red Hat Enterprise Linux 9 Benchmark','Server',['Linux','PCI-DSS']],
+    ['CIS Rocky Linux 9 Benchmark','Server',['Linux']], ['CIS Debian Linux 12 Benchmark','Server',['Linux']],
+    ['CIS SUSE Linux Enterprise 15 Benchmark','Server',['Linux','SAP']], ['CIS Oracle Linux 8 Benchmark','Server',['Linux','Oracle']],
+    ['CIS Microsoft Windows Server 2019 Benchmark','Server',['Windows']], ['CIS Microsoft Windows Server 2016 Benchmark','Server',['Windows','Legacy']],
+    ['CIS Microsoft Windows 11 Enterprise Benchmark','Server',['Windows','Endpoint']], ['CIS VMware ESXi 8.0 Benchmark','Virtualization',['ESXi']],
+    ['CIS VMware ESXi 7.0 Benchmark','Virtualization',['ESXi','Legacy']], ['CIS Microsoft SQL Server 2022 Benchmark','Database',['SQL Server']],
+    ['CIS Oracle Database 19c Benchmark','Database',['Oracle']], ['CIS PostgreSQL 16 Benchmark','Database',['PostgreSQL']],
+    ['CIS MySQL 8.0 Enterprise Benchmark','Database',['MySQL']], ['CIS MongoDB 7 Benchmark','Database',['NoSQL']],
+    ['CIS Apache HTTP Server 2.4 Benchmark','Server',['Web']], ['CIS NGINX Benchmark','Server',['Web','DMZ']],
+    ['CIS Apache Tomcat 10 Benchmark','Server',['App Server']], ['CIS Docker Benchmark','Container',['Docker']],
+    ['CIS Kubernetes 1.29 Benchmark','Container',['Kubernetes','Prod']], ['CIS Red Hat OpenShift Benchmark','Container',['OpenShift']],
+    ['PCI-DSS 4.0 Network Segmentation','Network',['PCI-DSS','Firewall']], ['PCI-DSS 4.0 Cardholder Server Hardening','Server',['PCI-DSS']],
+    ['HIPAA Security Rule - Server Baseline','Server',['HIPAA']], ['NIST 800-53 Moderate - Network Devices','Network',['NIST']],
+    ['NIST 800-171 Endpoint Controls','Server',['NIST','Endpoint']], ['ISO 27001 Annex A - Access Control','Server',['ISO 27001']],
+    ['DISA STIG Cisco IOS Router','Network',['STIG','Router']], ['DISA STIG Red Hat 8','Server',['STIG','Linux']],
+    ['DISA STIG Windows Server 2022','Server',['STIG','Windows']], ['SOC 2 - Change Management Baseline','Server',['SOC 2']],
+    ['Wireless Controller Hardening','Network',['Wireless']], ['Branch Router Baseline','Network',['Router','Branch']],
+    ['Data Center Spine-Leaf Baseline','Network',['Switch','DC-West']], ['Edge Firewall Rule Hygiene','Network',['Firewall','Edge']],
+    ['SSH and Telnet Access Policy','Network',['Access']], ['SNMPv3 Enforcement Policy','Network',['SNMP']],
+    ['NTP and Logging Baseline','Network',['Logging']], ['Password Complexity - All Servers','Server',['Identity']],
+    ['Active Directory Domain Controller Hardening','Server',['Windows','AD']], ['Backup Server Hardening','Server',['Backup']]
+  ];
+  const AGO = [['4 minutes ago','12 min'],['26 minutes ago','35 min'],['1 hour ago','1 h'],['3 hours ago','3 h'],['5 hours ago','5 h'],['yesterday','1 d'],['2 days ago','2 d'],['4 days ago','4 d'],['a week ago','7 d'],['2 weeks ago','14 d'],['a month ago','30 d']];
+  FAM.forEach((f, i) => {
+    const never = i % 13 === 7;
+    const n = never ? 0 : 8 + Math.floor(r() * 232), w = [r() + .2, r() + .2, r(), r() * .8], sw = w.reduce((a, b) => a + b, 0);
+    const a = w.map(v => Math.floor(n * v / sw)); a[0] += n - a.reduce((p, q) => p + q, 0);
+    const rules = 40 + Math.floor(r() * 260), rp = never ? 0 : Math.round(rules * (.25 + r() * .7)), rf = never ? 0 : rules - rp;
+    const ag = AGO[Math.floor(r() * AGO.length)];
+    CPL_PC_DEMO.push({ host:'pol' + (i + 1), P:{ demo:'Seeded', name:f[0], type:f[1], more:f[2].slice(0, 1 + Math.floor(r() * f[2].length)),
+      ts: never ? 'Not scanned yet' : ag[1] + ' before 1 Dec 2026 12:00', ago: never ? 'Never scanned' : ag[0] },
+      s:{ n, pct: n ? Math.floor(100 * a[0] / n) : 0, post: CPL_POST.map((b, k) => [b[0], b[1], a[k]]), rp, rf, rep: never ? 0 : Math.floor(a[3] * r()) } });
+  });
+})();
 function cplPolCardGaugesHTML(P, s, bare){
   /* Bars 2 (bars3, 1 Dec 2026) is drawn as THIS card's Compact 2 shape, with Bars' own demo figures (request: "update like this card") */
   const g5v = CPLS.pcView === 'g5' || CPLS.pcView === 'bars3';
@@ -19460,19 +19531,22 @@ function cplPolCardGaugesHTML(P, s, bare){
      count in the band's colour - and a fifth cell, Repeat failures (devices non-compliant in each of the last
      CPL_STREAK_N scans, demo history; violet, as on the Overview's Device Posture widget), after a hairline. */
   const rep = s.rep != null ? s.rep : CPL.devs.filter(cplDevCont).length;
-  const cell = (k, name, v, col) => `<div class="gc gcn${v ? '' : ' z'}" aria-label="${name}: ${v} of ${s.n} devices"><span class="gn"><i style="background:${col}"></i>${name}</span><b style="color:${s.n ? col : 'var(--neutral-light)'}"${s.n && v >= 1000 ? ` data-tip="${nf(v)}"` : ''}>${s.n ? nk(v) : '–'}</b></div>`;   /* no devices scanned (30 Nov 2026): a dash, not a coloured 0 */
+  const pgc = CPLS.pcView === 'gauges2';   /* Gauges 2 (1 Dec 2026, request): Failed resources leaves the posture row for the footer's right end */
+  const cell = (k, name, v, col) => `<div class="gc gcn${v ? '' : ' z'}" aria-label="${name}: ${v} of ${s.n} devices"><span class="gn">${true ? `<obs-severity severity="${CPL_BAND_SEV[k] || 'cf'}"${CPL_BAND_SEV[k] ? '' : ` style="--severity-cf:${col}"`}></obs-severity>` : `<i style="background:${col}"></i>`}${name}</span><b style="color:${s.n ? col : 'var(--neutral-light)'}"${s.n && v >= 1000 ? ` data-tip="${nf(v)}"` : ''}>${s.n ? nk(v) : '–'}</b></div>`;   /* no devices scanned (30 Nov 2026): a dash, not a coloured 0 */
+  const repTip = `Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)`;
+  const repFt = pgc ? `<span class="sp"></span><span class="frs${rep ? '' : ' z'}" data-tip="${repTip}" aria-label="Failed resources: ${rep} of ${s.n} devices"><obs-severity severity="cf" style="--severity-cf:var(--chart-indigo,#8b5cf6)"></obs-severity>Failed resources<b${s.n && rep >= 1000 ? ` data-tip="${nf(rep)}"` : ''}>${s.n ? nk(rep) : '–'}</b></span>` : '';
   const cells = s.post.map(p => cell(p[0], p[0], p[2], `var(--severity-${CPL_BAND_SEV[p[0]]})`)).join('')
-    + `<i class="gsep" aria-hidden="true"></i>` + cell('rep', 'Failed resources', rep, 'var(--chart-indigo,#8b5cf6)').replace('class="gc gcn', `data-tip="Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)" class="gc gcn gcr`);
+    + (pgc ? '' : `<i class="gsep" aria-hidden="true"></i>` + cell('rep', 'Failed resources', rep, 'var(--chart-indigo,#8b5cf6)').replace('class="gc gcn', `data-tip="Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)" class="gc gcn gcr`));
   /* g5 = Option 5, a copy of Option 4 (27 Nov 2026) with ONE change: the posture row is Option 1's - each count large under its name */
   const g4 = CPLS.pcView === 'g4' || g5v, pf = rp + rf ? `<span class="rr" aria-label="${nf(rp)} rules passed, ${nf(rf)} failed"><span><b class="ok"${rp >= 1000 ? ` data-tip="${nf(rp)}"` : ''}>${nk(rp)}</b> Pass</span><i class="dv" aria-hidden="true"></i><span><b class="bad"${rf >= 1000 ? ` data-tip="${nf(rf)}"` : ''}>${nk(rf)}</b> Fail</span></span>` : '<span class="rr rrnd" aria-label="No results yet"><span><b>–</b> Pass</span><i class="dv" aria-hidden="true"></i><span><b>–</b> Fail</span></span>';   /* no data (30 Nov 2026, request): "– Pass | – Fail", not a blank corner */
-  return `${bare ? '' : '<div class="cplcards">'}<div class="cplpc cplpb cplpg2${CPLS.pcView === 'g4' ? ' pcmin' : ''}${g5v ? ' pc5' : ''}${P.demo ? ' demo' : ''}" onclick="${P.demo ? '' : 'cplPolOpen()'}" tabindex="0" role="button" aria-label="Open policy ${cplEsc(P.name)}" onkeydown="if(event.key==='Enter')cplPolOpen()">
-    <div class="hd"><span class="ic">${cplSvg('net')}</span><div class="ttl"><b data-tip="${cplEsc(P.name)}">${cplEsc(P.name)}</b>${g5v ? `<span class="tg"><obs-tag>${P.type}</obs-tag>${P.more.length ? `<obs-tag data-tip="${cplEsc(P.more.join(', '))}">+${P.more.length}</obs-tag>` : ''}</span>` : ''}</div><span class="sp"></span>
-      ${g4 ? pf : `<obs-tag>${P.type}</obs-tag>${P.more.length ? `<obs-tag data-tip="${cplEsc(P.more.join(', '))}">+${P.more.length}</obs-tag>` : ''}`}</div>
+  return `${bare ? '' : '<div class="cplcards">'}<div class="cplpc cplpb cplpg2${CPLS.pcView === 'g4' ? ' pcmin' : ''}${CPLS.pcView === 'gauges2' ? ' pgc' : ''}${g5v ? ' pc5' : ''}${P.demo ? ' demo' : ''}" onclick="${P.demo ? '' : 'cplPolOpen()'}" tabindex="0" role="button" aria-label="Open policy ${cplEsc(P.name)}" onkeydown="if(event.key==='Enter')cplPolOpen()">
+    <div class="hd"><span class="ic">${cplSvg('net')}</span><div class="ttl"><b data-tip="${cplEsc(P.name)}">${cplEsc(P.name)}</b></div><span class="sp"></span>
+      ${pf}</div>
     <!-- (27 Nov 2026, request) no "85 rules"; Compliance is the passed / failed counts only - the % ring and the band tag are gone.
          OPTION 4 (g4): no "Compliance" row and no tags - the Pass | Fail line sits at the header's right instead -->
-    ${g4 ? '' : `<div class="kpc"><span class="lb">Compliance</span><span class="sp"></span>${pf}</div>`}
+    ${g4 ? '' : `<div class="kpc"><span class="lb">Compliance</span><span class="sp"></span>${s.n && rp + rf ? `<b class="kpv" style="color:var(--severity-${CPL_BAND_SEV[band]})" aria-label="Compliance ${s.pct}%, ${band}" data-tip="${band}">${s.pct}%</b>` : '<b class="kpv nd" aria-label="No results yet">–</b>'}</div>`}
     <div class="gr4" role="group" aria-label="Device posture, ${s.n} devices">${cells}</div>
-    <div class="ft"><span class="lb">Last scan</span><span data-tip="${cplEsc(P.ts)}">${P.ago}</span></div></div>${bare ? '' : '</div>'}`;
+    <div class="ft"><span class="lb">Last scan</span><span data-tip="${cplEsc(P.ts)}">${P.ago}</span>${repFt}</div></div>${bare ? '' : '</div>'}`;
 }
 /* BARS 2 - an EASY card (request, 1 Dec 2026: "update new easy UI"). Read top to bottom in one pass: the name, ONE headline
    (the compliance % with its posture word), what that means in rules, the devices as ONE stacked bar with a plain legend, and a
@@ -19485,7 +19559,7 @@ function cplPolCardEasyHTML(P, s){
   const rep = s.rep != null ? s.rep : CPL.devs.filter(cplDevCont).length;
   const tags = `<obs-tag>${P.type}</obs-tag>${P.more.length ? `<obs-tag data-tip="${cplEsc(P.more.join(', '))}">+${P.more.length}</obs-tag>` : ''}`;
   const seg = has ? s.post.filter(p => p[2]).map(p => `<i style="width:${cplPct(p[2], s.n)}%;background:var(${PSV[p[0]]})" data-tip="${p[0]} · ${nf(p[2])} of ${nf(s.n)} devices"></i>`).join('') : '';
-  const lg = s.post.map(p => `<span class="${p[2] ? '' : 'z'}"><i style="background:var(${PSV[p[0]]})"></i>${p[0]} <b>${has ? nk(p[2]) : '–'}</b></span>`).join('');
+  const lg = s.post.map(p => `<span class="${p[2] ? '' : 'z'}"><obs-severity severity="${CPL_BAND_SEV[p[0]]}"></obs-severity>${p[0]} <b>${has ? nk(p[2]) : '–'}</b></span>`).join('');
   const att = !has ? 'Not scanned yet — run the policy to see its posture.'
     : rep ? `<b>${nk(rep)}</b> ${rep === 1 ? 'resource has' : 'resources have'} failed every recent scan`
     : 'No resource has failed every recent scan';
