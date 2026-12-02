@@ -9123,6 +9123,9 @@ html[data-theme="light"] .lhtok{--lh-line:#e3e8f2;--lh-arrow:#6a7fa0;--lh-title:
 .cpltbl tbody tr{cursor:pointer}
 .cpltbl tbody tr:hover td{background:var(--hover)}
 .cpltbl tbody tr.demo{cursor:default}
+.cplrefl{margin-top:0;border-top:1px solid var(--border-color)}   /* References: a plain ruled list, starting 14px under the tabs like every other tab (2 Dec 2026) */
+.cplrefl .r{display:block;padding:9px 8px;border-bottom:1px solid var(--border-color);font-size:14px;line-height:18px;color:var(--page-text-color,var(--text));text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cplrefl a.r:hover{text-decoration:underline}
 .cpldrl > dl.cplrkva + dl.cplrkva{margin-top:0;padding-top:12px;border-top:1px solid var(--border-color)}   /* the demo Audit / Remediation entries, one ruled block each (2 Dec 2026) */
 .cpldrl > dl.cplrkva{padding-bottom:12px}   /* demo assessed resources have no device page (2 Dec 2026) */
 .cpltbl td.nm{font-weight:500;color:var(--lh-title)}
@@ -9197,7 +9200,7 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
    and the button floats under it, so it lands at the line's right end with the ellipsis before it. View less follows the text. */
 .cplclamp{display:flex}
 .cplclamp .t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.cplclamp.l1 .t{-webkit-line-clamp:1}
+.cplclamp.l1 .t{-webkit-line-clamp:1}.cplclamp.l2 .t{-webkit-line-clamp:2}   /* Controls: two lines, then View more (2 Dec 2026) */
 /* measured truncation (cplClampCut): no CSS clamp, the button inline 2px after the \u2026 */
 .cplclamp.jt .t{display:block;-webkit-line-clamp:unset}.cplclamp.jt .t::before{display:none}.cplclamp.jt .cplmore{float:none;margin-left:2px}   /* the Command: plain text like Description, one line + View more (request, 1 Dec 2026) */
 .cplclamp .t::before{content:"";float:right;height:calc(100% - 1lh)}
@@ -20051,7 +20054,7 @@ function cplClampCut(c){ const t = c.querySelector('.t'), b = c.querySelector('.
   let tn = [...t.childNodes].find(n => n.nodeType === 3); if (!tn){ tn = document.createTextNode(''); b.after(tn); }
   if (c.dataset.full == null) c.dataset.full = tn.textContent;
   const full = c.dataset.full; c.classList.add('jt'); tn.textContent = full; b.hidden = true;
-  const lh = parseFloat(getComputedStyle(t).lineHeight) || 20, max = Math.round(lh * (c.classList.contains('l1') ? 1 : 3)) + 2;
+  const lh = parseFloat(getComputedStyle(t).lineHeight) || 20, max = Math.round(lh * (c.classList.contains('l1') ? 1 : c.classList.contains('l2') ? 2 : 3)) + 2;
   if (t.scrollHeight <= max){ return; }
   b.hidden = false; t.appendChild(b);   /* the button follows the text */
   let lo = 0, hi = full.length;
@@ -20170,19 +20173,19 @@ function cplRuleTab0(r, t){
         <div class="cplrpat" title="${cplEsc(fix)}">${cplEsc(fix)}</div></div></div>` +   /* a plain field like Audit's, no prompt cell and no copy (request, 1 Dec 2026) */
       (first ? `<div class="cplsec cplrs"><div class="b"><obs-banner class="cplimp" variant="warning" title="Before you apply">${cplEsc(first)} <a href="#" class="cplseeimp" onclick="event.preventDefault();cplSeeImpact()">See impact</a></obs-banner></div></div>` : '');
   }
+  /* References (2 Dec 2026, request + reference picture): a plain ruled list, one reference per row, no heading or card.
+     A link row opens the page; the row shows the reference itself. */
   if (t === 'References'){
     const refs = x.refs || [];
-    return `<div class="cplsec cplrs"><h4>References <span class="cplcnt">${refs.length}</span></h4><div class="b">${refs.length ? refs.map(u => {
-      const web = /^https?:\/\//.test(u); let host = u; try { host = new URL(u).hostname.replace(/^www\./, ''); } catch(e){}
-      return web ? `<a class="cplref" href="${cplEsc(u)}" target="_blank" rel="noopener noreferrer"><span class="t"><b>${cplEsc(host)}</b><span class="cplrefu"><span class="u" title="${cplEsc(u)}">${cplEsc(u.replace(/^https?:\/\//, ''))}</span><obs-icon name="external-link" size="14" aria-hidden="true"></obs-icon></span></span></a>`
-                 : `<div class="cplref"><span class="t"><span>${cplEsc(u)}</span></span></div>`;
-    }).join('') : '<span class="cplmuted">No references</span>'}</div></div>`;
+    return refs.length ? `<div class="cplrefl">${refs.map(u => /^https?:\/\//.test(u)
+      ? `<a class="r" href="${cplEsc(u)}" target="_blank" rel="noopener noreferrer" title="${cplEsc(u)}">${cplEsc(u.replace(/^https?:\/\//, ''))}</a>`
+      : `<div class="r">${cplEsc(u)}</div>`).join('')}</div>` : '<span class="cplmuted">No references</span>';
   }
   if (t === 'Controls'){
-    const cs = x.ctl || [];
+    const cs = (x.ctl || []).concat(cplCtlDemo(r));   /* + DEMO mappings (request, 2 Dec 2026: "add more demo data") */
     return `<div class="cplsec cplrs"><h4>Mapped controls <span class="cplcnt">${cs.length}</span></h4><div class="b">${cs.length ? `<div class="cplrbox">${cs.map(c => `<div class="cplctl2">
       <div class="v"><span>Controls version</span><obs-tag variant="tag-primary">${cplEsc(c[0])}</obs-tag></div>
-      <div class="d"><b>${cplEsc(c[1])}</b><p>${cplEsc(c[2])}</p></div></div>`).join('')}</div>` : '<span class="cplmuted">No control mappings</span>'}</div></div>`;
+      <div class="d"><b>${cplEsc(c[1])}</b><p><span class="cplclamp l2"><span class="t"><button type="button" class="cplmore" hidden onclick="cplMoreTog(this)">View more</button>${cplEsc(c[2])}<button type="button" class="cplless" onclick="cplMoreTog(this)">View less</button></span></span></p></div></div>`).join('')}</div>` : '<span class="cplmuted">No control mappings</span>'}</div></div>`;
   }
   const tg = (x.tags || []).map(g => { const k = String(g).indexOf(':'); return k < 0 ? ['', g] : [g.slice(0, k), g.slice(k + 1)]; });
   const sc = s => s.split(' ').map((w, j) => j === 0 || /^[A-Z0-9-]+$/.test(w) ? w : w.toLowerCase()).join(' ');
@@ -20193,7 +20196,7 @@ function cplRuleTab0(r, t){
    content stays first; under it a searchable list of DEMO items in that tab's own item style, 20 per page. Seeded per rule +
    tab so a rule draws the same list each time. Hosts are example.com; reference links point at public doc sites. */
 const CPL_DRL_PER = 20;
-function cplRuleTab(r, t){ CPLS.drTabName = t; const h = cplRuleTab0(r, t); if (t === 'Summary') return h;
+function cplRuleTab(r, t){ CPLS.drTabName = t; const h = cplRuleTab0(r, t); return h;   /* the per-tab 100+ demo lists were removed on request (2 Dec 2026); the code below is kept, unreached */
   const L = { Audit:['Audit checks', 'Search checks'], Remediation:['Remediation by device', 'Search devices'], References:['More references', 'Search references'], Controls:['More control mappings', 'Search controls'], Tags:['More tags', 'Search tags'] }[t];
   if (!L) return h;
   const box = t === 'Controls' || t === 'Tags';
@@ -20224,6 +20227,20 @@ function cplDrLAll(r, t){
 function cplDrLList(r){ const q = (CPLS.drQ || '').toLowerCase(); return cplDrLAll(r, CPLS.drTabName).filter(x => !q || x.txt.toLowerCase().includes(q)); }
 function cplDrLRows(r){ const L = cplDrLList(r).slice(CPLS.drPage * CPL_DRL_PER, CPLS.drPage * CPL_DRL_PER + CPL_DRL_PER); return L.map(x => x.html).join('') || '<span class="cplmuted">Nothing matches</span>'; }
 function cplDrLPg(r){ const N = cplDrLList(r).length; return cplPgHTML(CPLS.drPage, Math.max(1, Math.ceil(N / CPL_DRL_PER)), N, CPL_DRL_PER, 'CPLS.drPage', 'cplDrRows()', null); }
+/* Controls tab demo mappings (2 Dec 2026, request): eight CIS Controls v8 safeguards, picked per rule so rules differ. */
+const CPL_CTL_DEMO = [
+  ['4.1','Establish and Maintain a Secure Configuration Process','Establish and maintain a secure configuration process for enterprise assets (end-user devices, including portable and mobile, non-computing/IoT devices, and servers) and software (operating systems and applications). Review and update documentation annually, or when significant enterprise changes occur that could impact this safeguard.'],
+  ['4.2','Establish and Maintain a Secure Configuration Process for Network Infrastructure','Establish and maintain a secure configuration process for network devices. Review and update documentation annually, or when significant enterprise changes occur that could impact this safeguard.'],
+  ['4.6','Securely Manage Enterprise Assets and Software','Securely manage enterprise assets and software. Example implementations include managing configuration through version-controlled infrastructure-as-code and accessing administrative interfaces over secure network protocols, such as Secure Shell (SSH) and Hypertext Transfer Protocol Secure (HTTPS). Do not use insecure management protocols, such as Telnet and HTTP, unless operationally essential.'],
+  ['4.7','Manage Default Accounts on Enterprise Assets and Software','Manage default accounts on enterprise assets and software, such as root, administrator, and other pre-configured vendor accounts. Example implementations can include disabling default accounts or making them unusable.'],
+  ['6.3','Require MFA for Externally-Exposed Applications','Require all externally-exposed enterprise or third-party applications to enforce MFA, where supported. Enforcing MFA through a directory service or SSO provider is a satisfactory implementation of this safeguard.'],
+  ['6.5','Require MFA for Administrative Access','Require MFA for all administrative access accounts, where supported, on all enterprise assets, whether managed on-site or through a third-party provider.'],
+  ['8.2','Collect Audit Logs','Collect audit logs. Ensure that logging, per the enterprise\u2019s audit log management process, has been enabled across enterprise assets.'],
+  ['8.5','Collect Detailed Audit Logs','Configure detailed audit logging for enterprise assets containing sensitive data. Include event source, date, username, timestamp, source addresses, destination addresses, and other useful elements that could assist in a forensic investigation.'],
+  ['12.3','Securely Manage Network Infrastructure','Securely manage network infrastructure. Example implementations include version-controlled infrastructure-as-code, and the use of secure network protocols, such as SSH and HTTPS.'],
+  ['12.6','Use of Secure Network Management and Communication Protocols','Use secure network management and communication protocols (e.g., 802.1X, Wi-Fi Protected Access 2 (WPA2) Enterprise or greater).']
+];
+function cplCtlDemo(r){ const n = CPL_CTL_DEMO.length, k0 = (r.i * 3) % n; return Array.from({ length:8 }, (_, k) => CPL_CTL_DEMO[(k0 + k) % n]); }
 function cplSeeImpact(){ CPLS.drTab = 0; cplDrPaint(); setTimeout(() => { const el = document.querySelector('.cpldrb .cplimp'), sc = el && el.closest('.cpldrb'); if (el && sc) sc.scrollTop = el.offsetTop - 16; }, 30); }
 function cplCopy(btn, txt){
   const ok = () => { const ic = btn.querySelector('obs-icon'); if (ic){ ic.setAttribute('name', 'check'); setTimeout(() => ic.setAttribute('name', 'copy'), 1200); } };
