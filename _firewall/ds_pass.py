@@ -1693,7 +1693,7 @@ swap('function deviceTile(d) {', 'function deviceTiles() {',
     <div class="fa-tile-id">
       <obs-severity severity="${esc(d.status)}" shape="dot"></obs-severity>
       <span class="fa-tile-st">${esc(STATUS_LABEL[d.status] || d.status)}</span>
-      <obs-tag variant="tag-unknown">${esc(track.label || d.vendor)}</obs-tag>
+      <obs-tag variant="tag-primary">${esc(track.label || d.vendor)}</obs-tag>
       <span class="fa-spacer"></span>
       <obs-tooltip placement="left"><obs-button slot="trigger" variant="transparent" squared data-dev1="${esc(d.id)}"
         aria-label="Open ${esc(d.name)}"><obs-icon name="chevron-right" size="14"></obs-icon></obs-button>Open firewall</obs-tooltip>
@@ -2308,7 +2308,7 @@ t = t[:o_i] + '''  return `<article class="fa-ovc fa-tile" data-dev="${esc(d.id)
       <span class="fa-ovc-chip"><obs-icon name="secure" size="18"></obs-icon></span>
       <obs-tooltip placement="top"><obs-severity slot="trigger" severity="${esc(d.status)}" shape="dot"></obs-severity>${esc(STATUS_LABEL[d.status] || d.status)}</obs-tooltip>
       <span class="fa-ovc-nm" title="${esc(d.name)}">${esc(d.name)}</span>
-      <obs-tag variant="tag-unknown">${esc(track.label || d.vendor)}</obs-tag>
+      <obs-tag variant="tag-primary">${esc(track.label || d.vendor)}</obs-tag>
       <span class="fa-spacer"></span>
       <obs-tooltip placement="left"><obs-button slot="trigger" variant="transparent" squared data-dev1="${esc(d.id)}"
         aria-label="Open ${esc(d.name)}"><obs-icon name="chevron-right" size="14"></obs-icon></obs-button>Open firewall</obs-tooltip>

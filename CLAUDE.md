@@ -14968,8 +14968,16 @@ Agentation, not the app** — pause it (⏸) to use the UI.
 - Re-`Read` files before `Edit` (the IDE reformats them).
 
 ## Deployment
-Repo: https://github.com/kisu1311/dashboard-enhancement-ai-chat
-Live URL: https://kisu1311.github.io/dashboard-enhancement-ai-chat/
+Repo: https://github.com/kisu1311/motadata_observeops
+Live URL: https://kisu1311.github.io/motadata_observeops/ (main) · https://kisu1311.github.io/motadata_observeops/kishan/ (kishan branch)
+
+⚠️ **The working branch is `kishan`** — push there, not to `main`. A push to `kishan` runs `Redeploy on kishan push`,
+but its `repository_dispatch` is sent with the workflow's own token, which GitHub does not let start another
+workflow, so the site does NOT redeploy on its own (2 Dec 2026). Trigger `Deploy to GitHub Pages` by hand
+(workflow_dispatch on `main`); it rebuilds `/`, `/kishan/` and every open PR in one go.
+⚠️ If the live site says "Site not found", Pages was switched off — re-enable it (source: GitHub Actions) and dispatch.
+
+**Previous repo (until Dec 2026):** https://github.com/kisu1311/dashboard-enhancement-ai-chat
 
 ⚠️ **Renamed on 18 Aug 2026** from `Side_bar_menu`. The old Pages URL
 (`kisu1311.github.io/Side_bar_menu/`) is **dead**; the old *repo* URL still redirects, so a

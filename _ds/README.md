@@ -11,7 +11,7 @@ reproductions. The contract is explicit about this:
 
 | file | what | why it is committed |
 |---|---|---|
-| `observeops-elements.umd.js` | `@mtdt/observeops-ds-elements` **v0.1.240** (was v0.1.166 until 1 Oct 2026), the UMD build (`dist/observeops-elements.umd.cjs`, renamed `.js`), verbatim | registers the 47 `obs-*` custom elements. A `<script src>` works over `file://` **and** on GitHub Pages, so the prototypes keep opening with no build step |
+| `observeops-elements.umd.js` | **Local build of the DS repo, 13 Nov 2026** (copied 2 Dec 2026 from `motadata-design-system/components-lib/dist/observeops-elements.umd.cjs`, renamed `.js`, verbatim). Its package.json still says 0.1.240, but it is newer than npm 0.1.240: 73 `obs-*` elements, the 58 before plus 15 new — agent-result · ai-mark · availability-bars · availability-donut · help-card · kpi-card · metric-insight · metric-pane · mira-chat · notify · overview-card · progress · sparkline · stat-card · widget-picker. ⚠️ Those changes are UNCOMMITTED in the DS repo (github.com/niravbhatt1317/motadata-design-system) — a fresh clone or `npm install` gives the older bundle | registers the 47 `obs-*` custom elements. A `<script src>` works over `file://` **and** on GitHub Pages, so the prototypes keep opening with no build step |
 | `observeops-ds.css` | `@mtdt/observeops-ds-css` **v0.1.7** (was v0.1.6), verbatim — its only change is a new `--chart-font-family` token, which the scoped token blocks do not carry yet | **NOT linked by any page.** It is the source the scoped token block in each option file is generated from — kept so a regeneration needs no network |
 
 Both are public on npm, no auth:
