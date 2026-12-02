@@ -9013,6 +9013,25 @@ html[data-theme="light"] .lhtok{--lh-line:#e3e8f2;--lh-arrow:#6a7fa0;--lh-title:
 #cplOv.cplov > :nth-child(4),#cplOv.cplov > :nth-child(5){grid-column:span 3}
 #cplOv.cplov{grid-template-rows:260px 260px auto}
 #cplOv.cplov > :nth-child(6){grid-column:1 / -1;grid-row:span 1}   /* its row takes its content's height (search + table + foot), the two rows above stay 260px */
+/* RESPONSIVE OVERVIEW (request, 2 Dec 2026): the board reflows on the width it actually has (a container query, so a zoomed
+   browser or an open side panel counts too), not on the window. Under 1150px: Score | Trend on row 1, Rule Assessment on its own
+   row, then the two dial cards side by side. Under 760px: one widget per row. Every widget keeps its 260px height; the table
+   (6th) keeps its own. */
+:has(> #cplOv){container:cplov / inline-size}
+#cplOv .cpltr{container-type:inline-size}
+@container cplov (max-width:1150px){
+  #cplOv.cplov{grid-template-rows:none;grid-auto-rows:auto}
+  #cplOv.cplov > :not(:nth-child(6)){height:260px}
+  #cplOv.cplov > :nth-child(1){grid-column:span 3}
+  #cplOv.cplov > :nth-child(2){grid-column:span 5}
+  #cplOv.cplov > :nth-child(3){grid-column:1 / -1}
+  #cplOv.cplov > :nth-child(4),#cplOv.cplov > :nth-child(5){grid-column:span 4}
+}
+@container cplov (max-width:760px){
+  #cplOv.cplov > *{grid-column:1 / -1 !important}
+}
+/* the trend's date labels: every other one once a label would no longer fit whole (they ellipsised to "Jun ...") */
+@container (max-width:780px){ #cplOv .cpltx span:nth-child(even){visibility:hidden} #cplOv .cpltx span{overflow:visible;text-overflow:clip} }
 /* Last scan vs previous scan (27 Nov 2026): one row per device, previous % -> last % as two thin bars, the change as an obs-tag,
    newly failing / fixed rule counts. A declared composition - the DS ships no comparison list; every colour is a token. */
 /* inner margins on the DS scale (27 Nov 2026, "update using the obs design system"): the widget card's own body padding (12px) is
@@ -9097,7 +9116,7 @@ html[data-theme="light"] .lhtok{--lh-line:#e3e8f2;--lh-arrow:#6a7fa0;--lh-title:
 .cplovc .cplleg{font-size:12px;color:var(--page-text-color)}
 .cplovc .ft{display:flex;align-items:baseline;gap:6px;margin-top:8px}
 .cplovc .ts{font:400 12px/18px var(--chart-font-family,'JetBrains Mono',monospace)}
-.cplcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,533px));gap:12px}
+.cplcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}   /* fill the row (2 Dec 2026, responsive pass): 533px caps left up to ~130px empty at 1280 */
 .cplpc{border:1px solid var(--border);border-radius:4px;padding:16px;background:var(--bg);cursor:pointer}
 .cplpc:hover{border-color:var(--chip-hover)}
 .cplpch{display:flex;align-items:center;gap:8px}
@@ -9122,6 +9141,12 @@ html[data-theme="light"] .lhtok{--lh-line:#e3e8f2;--lh-arrow:#6a7fa0;--lh-title:
 .cpltbl td{height:40px;padding:0 8px;border-bottom:1px solid var(--border-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--lh-text)}
 .cpltbl tbody tr{cursor:pointer}
 .cpltbl tbody tr:hover td{background:var(--hover)}
+.cpltbl tbody tr.demo{cursor:default}
+.cplrefl{margin-top:0;border-top:1px solid var(--border-color)}   /* References: a plain ruled list, starting 14px under the tabs like every other tab (2 Dec 2026) */
+.cplrefl .r{display:block;padding:9px 8px;border-bottom:1px solid var(--border-color);font-size:14px;line-height:18px;color:var(--page-text-color,var(--text));text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cplrefl a.r:hover{text-decoration:underline}
+.cpldrl > dl.cplrkva + dl.cplrkva{margin-top:0;padding-top:12px;border-top:1px solid var(--border-color)}   /* the demo Audit / Remediation entries, one ruled block each (2 Dec 2026) */
+.cpldrl > dl.cplrkva{padding-bottom:12px}   /* demo assessed resources have no device page (2 Dec 2026) */
 .cpltbl td.nm{font-weight:500;color:var(--lh-title)}
 .cpltbl td.nm::before{content:"";display:inline-block;width:3px;height:16px;border-radius:2px;background:var(--c,transparent);vertical-align:middle;margin-right:8px}
 .cpltbl td.mono,.cplmono{font-family:var(--mono,'JetBrains Mono',monospace)}
@@ -9194,11 +9219,12 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
    and the button floats under it, so it lands at the line's right end with the ellipsis before it. View less follows the text. */
 .cplclamp{display:flex}
 .cplclamp .t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.cplclamp.l1 .t{-webkit-line-clamp:1}
+.cplclamp.l1 .t{-webkit-line-clamp:1}.cplclamp.l2 .t{-webkit-line-clamp:2}   /* Controls: two lines, then View more (2 Dec 2026) */
 /* measured truncation (cplClampCut): no CSS clamp, the button inline 2px after the \u2026 */
 .cplclamp.jt .t{display:block;-webkit-line-clamp:unset}.cplclamp.jt .t::before{display:none}.cplclamp.jt .cplmore{float:none;margin-left:2px}   /* the Command: plain text like Description, one line + View more (request, 1 Dec 2026) */
 .cplclamp .t::before{content:"";float:right;height:calc(100% - 1lh)}
-.cplmore,.cplless{padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--primary-alt,var(--teal));cursor:pointer}
+/* View more / View less: back to the original link style (request, 2 Dec 2026: red, plain grey and a grey chip were all tried and removed) */
+.cplmore,.cplless{padding:0;border:0;background:none;font:inherit;font-weight:600;color:#6a7fa0;cursor:pointer}   /* View more / less in #6A7FA0 (request, 2 Dec 2026) */
 .cplmore{float:right;clear:both;margin-left:2px}   /* 2px from the ellipsis (request, 1 Dec 2026) */
 .cplless{display:none;margin-left:8px}
 .cplmore:hover,.cplless:hover{text-decoration:underline}
@@ -9509,7 +9535,7 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
 .cplpb.pb4 .rp{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border-color);font-size:12.8px}
 .cplpb.pb4 .rp .k{color:var(--neutral-light)}
 .cplpb.pb4 .rp .of{margin-left:auto;font-size:12px;color:var(--neutral-light)}
-.cplpb.pb4 .rp b{font:600 14px var(--numeric-font-family,'JetBrains Mono',monospace);color:var(--chart-indigo,#8b5cf6)}
+.cplpb.pb4 .rp b{font:600 14px var(--numeric-font-family,'JetBrains Mono',monospace);color:var(--severity-down)}
 .cplpb.pb4 .rp.z b{color:var(--neutral-light)}
 .cplpb .ft{display:flex;align-items:center;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-color)}
 /* Bars 2 - the easy card (1 Dec 2026) */
@@ -9528,7 +9554,7 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
 .pbe .elg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12px;color:var(--text-color-common-secondary,var(--text-dim))}
 .pbe .elg span{display:inline-flex;align-items:center;gap:6px}.pbe .elg i{width:8px;height:8px;border-radius:50%}.pbe .elg b{font-weight:600;color:var(--page-text-color,var(--text))}.pbe .elg .z{opacity:.5}
 .pbe .eat{display:flex;align-items:center;gap:8px;margin-top:14px;padding:8px 10px;border-radius:4px;font-size:12px;background:var(--neutral-lightest);color:var(--page-text-color,var(--text))}
-.pbe .eat obs-icon{color:var(--secondary-green,var(--green))}.pbe .eat.warn obs-icon{color:var(--chart-indigo,#8b5cf6)}.pbe .eat.none obs-icon{color:var(--neutral-light,var(--text-dim))}.pbe .eat b{font-weight:600}
+.pbe .eat obs-icon{color:var(--secondary-green,var(--green))}.pbe .eat.warn obs-icon{color:var(--severity-down)}.pbe .eat.none obs-icon{color:var(--neutral-light,var(--text-dim))}.pbe .eat b{font-weight:600}
 /* policy card Options 2 & 3 (27 Nov 2026, artifact view) - see cplPolCardDevHTML */
 .cplpd .pdtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .cplpd .pdcmp{display:flex;align-items:baseline;gap:16px;margin-top:16px;padding-bottom:14px;border-bottom:1px solid var(--border-color)}
@@ -9619,8 +9645,8 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
 /* Gauges 2: Failed resources at the footer's bottom right (1 Dec 2026) */
 .cplpg2.pgc .ft .sp{flex:1 1 auto}
 .cplpg2.pgc:not(.pcmin):not(.pc5) .gcn b{font-weight:800;font-size:28px}
-.cplpg2.pgc .kpc .lb.lb{font-size:14px}
-.cplpg2.pgc .kpc b.kpv.kpv{font-size:28px}   /* Gauges 2: the Compliance row +2px (request, 1 Dec 2026) */
+.cplpg2:not(.pcmin):not(.pc5) .kpc .lb.lb{font-size:14px}
+.cplpg2:not(.pcmin):not(.pc5) .kpc b.kpv.kpv{font-size:28px}   /* Gauges 2: the Compliance row +2px (request, 1 Dec 2026) */
 .cplpg2.pgc:not(.pcmin):not(.pc5) .gcn .gn{font-size:12px;font-weight:600}
 /* Gauges 2: every label on the card at 12px semibold (request, 1 Dec 2026) - Pass / Fail words, Compliance, the band names, Last scan + its value, Failed resources */
 .cplpg2.pgc .hd .rr > span,.cplpg2.pgc .kpc .lb,.cplpg2.pgc .ft,.cplpg2.pgc .ft .lb,.cplpg2.pgc .ft .frs{font-size:12px;font-weight:600}
@@ -9628,9 +9654,27 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
 .cplpg2:not(.pcmin):not(.pc5) .hd .rr > span,.cplpg2:not(.pcmin):not(.pc5) .kpc .lb,.cplpg2:not(.pcmin):not(.pc5) .gcn .gn,.cplpg2:not(.pcmin):not(.pc5) .ft,.cplpg2:not(.pcmin):not(.pc5) .ft .lb{font-size:12px;font-weight:600}   /* Gauges 2: band names small, counts 24px (request, 1 Dec 2026) */   /* Gauges 2: posture counts at 800 (request, 1 Dec 2026) - JetBrains Mono 800 is loaded for this */
 .cplpg2:not(.pcmin):not(.pc5) .gcn .gn obs-severity,.cplpg2:not(.pcmin):not(.pc5) .gcn .gn > i,.cplpg2.pgc .ft .frs obs-severity{display:none}   /* Gauges + Gauges 2: no severity dots (request, 1 Dec 2026) - the counts carry the colour */   /* Gauges 2: no severity dots (request, 1 Dec 2026) - the counts carry the colour */
 .cplpg2.pgc .ft .frs{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--neutral-light);white-space:nowrap}
-.cplpg2.pgc .ft .frs b{font:800 24px/1 var(--numeric-font-family,'JetBrains Mono',monospace);color:var(--chart-indigo,#8b5cf6);margin-left:2px}
+.cplpg2.pgc .ft .frs b{font:800 24px/1 var(--numeric-font-family,'JetBrains Mono',monospace);color:var(--severity-down);margin-left:2px}
 .cplpg2.pgc .ft .frs.z{opacity:.45}
-.cplpg2:not(.pcmin):not(.pc5) .gcn b{font-weight:700;font-size:24px}   /* Gauges: the posture counts bold like the % (request, 1 Dec 2026) */
+.cplpg2.pg3 .ft .sp{flex:1 1 auto}
+.cplpg2.pgc.pgc .kpc b.kpv,.cplpg2.pgc.pgc .ft .frs b{font:800 28px/1.2 var(--numeric-font-family,'JetBrains Mono',monospace)}   /* Gauges 2: the % and the Failed resources count styled like the posture counts (request, 2 Dec 2026) */
+.cplpg2.pg3.pg3 .ft .cft b.kpv{font:800 28px/1.2 var(--numeric-font-family,'JetBrains Mono',monospace)}   /* Gauges 3: the % styled like the posture counts (request, 2 Dec 2026) */
+.cplpg2.pg3.pg3:not(.pg6) .ft .cft b.kpv{font-size:22px}   /* Gauges 3: the % 28 -> 24 -> 22px (request, 2 Dec 2026); Gauges 6 keeps 28 */
+.cplpg2.pg6.pg6 .ft .cft b.kpv{font-size:22px}   /* Gauges 6: the % 28 -> 22px (request, 2 Dec 2026) */
+.cplpg2.pg6.pg6 .gr4:has(.gcn){margin-top:18px}   /* Gauges 6: header -> posture row 6 -> 18px (request, 2 Dec 2026) */
+.cplpg2.pg6 .gr4 .gsep{display:none}   /* Gauges 6: no rule between Vulnerable and Failed resources (request, 2 Dec 2026) */
+.cplpg2.pg6.pg6 .ft{margin-top:18px}   /* Gauges 6: posture row -> footer rule 14 -> 18px, the same as header -> posture row (request, 2 Dec 2026) */
+.cplpg2.pg4 .gr4.g4r2{margin-top:10px}   /* Gauges 4: Compliance + Failed resources, one row, on the posture row's first two columns (request, 2 Dec 2026) */
+.cplpg2.pg4 .g4r2 .gph{visibility:hidden}
+.cplpg2.pg4 .gck .kpv.nd{color:var(--neutral-light)}
+.cplpg2.pg4 .g4r2 .gcn{flex-direction:column-reverse}
+.cplpg2.pg5 .g4r2 .gcn{gap:4px}
+.cplpg2.pg5 .gbar{display:block;align-self:stretch;height:6px;margin-top:4px;border-radius:4px;background:var(--progress-bar-bg);overflow:hidden}   /* Gauges 5: a bar under each figure (request, 2 Dec 2026) */
+.cplpg2.pg5 .gbar > i{display:block;height:100%;border-radius:4px}
+.cplpg2.pg4.pg4 .gck b.kpv{font:800 28px/1.2 var(--numeric-font-family,'JetBrains Mono',monospace)}
+.cplpg2.pg3.pg3 .ft .kpc.cft{display:inline-flex;align-items:center;gap:8px;margin:0;padding:0;min-height:0}   /* Gauges 3: Compliance at the footer's right end (request, 2 Dec 2026) */
+.cplpg2:not(.pcmin):not(.pc5).cplpg2 .ft,.cplpg2:not(.pcmin):not(.pc5).cplpg2 .ft .lb,.cplpg2:not(.pcmin):not(.pc5).cplpg2 .ft .frs,.cplpg2:not(.pcmin):not(.pc5).cplpg2 .ft > :not(.frs){font-size:14px}   /* Gauges + Gauges 2: footer text 12 -> 14px (requests, 2 Dec 2026); the Failed resources count keeps its 24px */
+.cplpg2:not(.pcmin):not(.pc5) .gcn b{font-weight:800;font-size:28px}   /* Gauges = Gauges 2 type (request, 2 Dec 2026) */   /* Gauges: the posture counts bold like the % (request, 1 Dec 2026) */
 /* (1 Dec 2026, request) Gauges: 'Failed resources' was cut - its column takes its own width, the four bands share the rest */
 .cplpg2:not(.pcmin):not(.pc5) .gcr{flex:0 0 auto}
 .cplpg2:not(.pcmin):not(.pc5) .gr4:has(.gcn){gap:10px}
@@ -9823,7 +9867,7 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
 .cpldv5 .k .ok{color:var(--secondary-green)}.cpldv5 .k .bad{color:var(--secondary-red)}
 .cplpd3.cpldv5:has(> .pm5){grid-template-columns:minmax(0,1.4fr) minmax(0,1.5fr) minmax(0,5fr)}
 .cplpd3 .pm4.pm5{grid-template-columns:repeat(5,minmax(0,1fr))}   /* (0,3,0): .cplpd3 .pm4's 4 columns come later in the sheet and won a tie */
-@media(max-width:1440px){.cplpd3.cpldv5{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) repeat(2,minmax(0,1fr))}}
+@media(max-width:1440px){.cplpd3.cpldv5{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) repeat(2,minmax(0,1fr))}.cplpd3.cpldv5:has(> .pm5){grid-template-columns:minmax(0,1fr) minmax(0,3fr)}.cplpd3.cpldv5:has(> .pm5) > .cc{grid-column:1/-1}}   /* <=1440 (2 Dec 2026): Compliance spans the row, so Rules | the five severities share the next one 1:3 - at 1.4:1.5 the severities overlapped */
 /* device page "Compact" option (7 Oct 2026; "improve ui" pass: label · value · context · bar in every column) */
 .cpldvc4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,5.6fr);gap:12px;margin:14px 0 18px;align-items:stretch}
 .cpldvc4 .k{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid var(--widget-border-color);border-radius:4px;background:var(--widget-background,var(--page-background-color));min-width:0}
@@ -9937,7 +9981,7 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
 .cplchip{height:32px;padding:0 15px;border:0;border-radius:4px;background:var(--chip);color:var(--lh-pill-ink);font:inherit;cursor:pointer}
 .cplchip.add{display:inline-flex;align-items:center;gap:6px;color:var(--lh-title)}
 /* explorer */
-.cplfacets{flex:0 0 260px;border-right:1px solid var(--lh-line);overflow:auto;padding:6px 12px}
+.cplfacets{flex:0 0 260px;border-right:1px solid var(--lh-line);overflow:hidden auto;padding:6px 12px}   /* vertical scroll only (2 Dec 2026): at <=1440 (230px) a 23px sideways scroll appeared */
 .cplfg{border-bottom:1px solid var(--border);padding:6px 0 8px}
 .cplfacets[hidden]{display:none}
 #cplFacetBtn{position:relative}
@@ -11269,6 +11313,9 @@ html[data-theme="light"] #cwModal{--cwq-bg:var(--card)}
 .cwqf.c{flex:2 1 190px}.cwqf.a{flex:0 0 118px}.cwqf.sf{flex:0 0 138px}
 .cwqf.s{flex:2 1 170px}.cwqf.rb{flex:1 1 150px}
 .cwqf .k{font-size:11.5px;color:var(--text-dim);margin-bottom:5px}
+/* the labels name the columns once, on the first row (2 Dec 2026: repeated text removed) */
+.cwqr.nolab .cwqf .k{display:none}
+.cwqr.nolab{margin-top:-2px}
 .cwqf .k b{color:var(--red);font-weight:400}
 .cwqf select,.cwqf input{width:100%;box-sizing:border-box;height:30px;padding:0 8px;border-radius:5px;
   background:var(--panel-2);border:1px solid var(--border);outline:0;color:var(--text);font:inherit;font-size:12px}
@@ -11284,6 +11331,7 @@ html[data-theme="light"] #cwModal{--cwq-bg:var(--card)}
 .cwqf.err select,.cwqf.err input{border-color:var(--red)}
 /* Σ / ＋ / ⊗ are squared DS icon buttons now (9 Nov 2026); the host only needs to hold its size in the flex row */
 obs-button.cwqbtn{flex:0 0 auto}
+.cwqact{flex:0 0 54px;display:flex;align-items:center;justify-content:flex-end;gap:6px;height:32px}
 .cwqf obs-select,.cwqf obs-input{display:block;min-width:0}
 /* Filters: the DS input across the row, the DS filter glyph laid over its left inset (obs-input renders no icon of its
    own — its prefix-icon is a recorded v0.1.166 defect), the inner field padded past it through the shadow hook */
@@ -11579,7 +11627,7 @@ html[data-theme="light"] .mpw{--mp-bubble:rgba(13, 148, 136, 0.5)}
   font:12px/1 'JetBrains Mono',monospace;color:var(--text)}
 .ggskr i{display:block;height:100%}.ggskr .a{padding-left:6px}.ggskr .b{padding-right:2px;text-align:right}
 /* the query row: Gauge has no Result By / ⊕, Sankey no Σ / ⊕ */
-#cwModal.cwggau .cwqf.rb,#cwModal.cwggau .cwqbtn:not(.rm) + .cwqbtn{display:none}
+#cwModal.cwggau .cwqf.rb,#cwModal.cwggau .cwqbtn.add{display:none}
 #cwModal.cwggsk .cwqbtn{display:none}
 #cwModal.cwggmap .cwqbtn.sum{display:none}   /* Map: no Σ, ⊕ stays (live 10.0.1) */
 .ggskby{width:100%;height:30px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--border);border-radius:5px;background:var(--panel-2);color:var(--text);font:inherit;font-size:12px;text-align:left;cursor:pointer}
@@ -11914,6 +11962,22 @@ html[data-theme="light"] .cwftsel{color-scheme:light}
    child of this header that is a glyph rather than a box needs the same line. */
 .widget.wft .whead .wdots{font-size:14px;line-height:1}
 .widget.wft{position:relative}
+/* ══ THE ⋮ IS A REAL GLYPH, AND IT READS ON EVERY CARD (2 Dec 2026: "the 3 dot is not visible") ══
+   It was the text character ⋮ — a hairline at 14px in --muted / --neutral-regular, ~2:1 on the card and
+   nearly gone on a coloured note or a coloured group header. Now: the product's own `ellipsis-v` at 16px,
+   ink at full text strength, in a 22px chip. Still revealed on hover, as before. */
+.widget .whead .wdots{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:4px;
+  color:var(--text);font-size:0;line-height:0;flex:0 0 22px}
+.widget .whead .wdots .wdi,.widget.wds .wdsact .wdots .wdi{width:16px;height:16px;flex:0 0 16px}
+.widget .whead .wdots:hover{background:var(--chip)}
+.widget.wds .wdsact .wdots{color:var(--page-text-color);font-size:0}
+/* on a note the card colour is the user's (yellow, blue …): the ⋮ sits on its own small card chip,
+   so it reads whatever the note behind it is painted */
+/* …no box behind it (2 Dec 2026: "dont show the icon bg box") — the bare glyph in the note's own ink */
+.widget.wft .whead .wdots,.widget.wft .whead .wdots:hover{background:transparent;box-shadow:none;color:var(--ftink,var(--text));font-size:0}
+/* a group header can be filled with a colour (Edit group): its ⋮ takes the header's own ink */
+.ghead .gact{color:inherit}
+.ghead .gact:hover{background:color-mix(in srgb, currentColor 16%, transparent);color:inherit}
 /* ⚠️ A TRANSPARENT NOTE DROPS THE CARD, NOT JUST ITS FILL (19 Sep 2026: "when i select the
    background color transprtnt the don't show the widget background color"). `.ftw` was already
    painting `transparent` — what the reader still saw was the WIDGET underneath it, which every
@@ -11998,6 +12062,13 @@ html[data-theme="light"] .widget.wft.wftbare:hover{box-shadow:none}
    setting whenever the note is merely being read. `fting` is added for the duration and removed
    by the same teardown that removes the field. */
 .ftw.fting{align-items:stretch}
+/* the board note edited as rendered (2 Dec 2026): no outline on the span, a soft ring on the note instead */
+.ftw.ftrich .ftt{outline:none;cursor:text;caret-color:currentColor;min-width:40px}
+/* the editing frame is the SELECTED widget's frame (2 Dec 2026: "use other widget active color") — the DS active
+   colour --primary on the widget itself, not a teal ring on the note inside it */
+.widget:has(.ftw.ftrich){position:relative}
+.widget:has(.ftw.ftrich)::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;
+  box-shadow:inset 0 0 0 1.5px var(--primary),0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent)}
 .ftw.fting > .ftt{height:100%;min-height:0}
 .ftta::placeholder{color:var(--muted)}
 /* clamped at both ends: below 20px the "banner" stops reading as one, and past 96px a short
@@ -14729,6 +14800,11 @@ body:not(:has(#view-dashboard.on)) .ntfpos{display:none}   /* the switch belongs
 .waeml .waemh:first-child{padding-top:4px}
 .waemi.waesg2 .waesgic{color:var(--ai-2,var(--teal))}
 .waemi.waesg.waesg2{height:32px!important;min-height:0;align-items:center!important;padding-top:0!important;padding-bottom:0!important;gap:10px!important}
+
+/* 2 Dec 2026 - the rail's Mira row draws its star on the brand ramp (blue -> violet -> magenta), like the Mira header logo */
+
+/* 2 Dec 2026 - the Mira row: gradient star at rest, a plain white star on the active (filled) row, like every other active rail row */
+#sbMira.on .ic path{fill:currentColor!important}
 </style>
 <style id="df-moved">/* MOVED TO THE ARTIFACT (request, 25 Nov 2026): the dashboard filter - the header button and the
   Monitor · Group · Tag · + Filter row - now lives in the Module work artifact's Dashboard section. The code stays; dash-stage.html
@@ -14862,7 +14938,7 @@ body:not(.dfstage) #dfTog,body:not(.dfstage) #dashFltRow{display:none!important}
     <div class="sitem airail" id="sbAI" data-tip="Ask AI" onclick="aiOpen()"><svg class="ic aisprk" data-aispark viewBox="0 0 48 48"></svg><span class="lbl">Ask AI</span></div>
     <div class="sitem" id="sbSearch" data-tip="Search  ⌘K" onclick="openSearch()"><svg class="ic" viewBox="0 0 48 48" id="sbSearchIc"></svg><span class="lbl">Search<span class="kbd" id="sbKbd">⌘ K</span></span></div>
     <!-- Mira — the live assistant page cloned from build 10.0.1 (`mira.html`, 16 Nov 2026) -->
-    <div class="sitem" id="sbMira" data-tip="Mira" onclick="location.href='mira.html'"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.7 5 4.5 8.8 9.5 9.5-5 .7-8.8 4.5-9.5 9.5-.7-5-4.5-8.8-9.5-9.5 5-.7 8.8-4.5 9.5-9.5z" fill="currentColor"/></svg><span class="lbl">Mira</span></div>
+    <div class="sitem" id="sbMira" data-tip="Mira" onclick="location.href='mira.html'"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="sbmirag" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(45.7817 23.9609) rotate(-165.676) scale(43.3694 27.715)"><stop stop-color="rgb(76, 177, 254)"/><stop offset="0.547969" stop-color="rgb(115, 30, 251)"/><stop offset="0.907125" stop-color="rgb(249, 17, 227)"/></radialGradient></defs><path style="fill:url(#sbmirag)" d="M23.9609 0C24.463 0 24.9009 0.343385 25.0235 0.830769C25.3981 2.32146 25.8918 3.77968 26.4997 5.19138C28.0889 8.88369 30.2695 12.1152 33.038 14.8837C35.808 17.6529 39.0388 19.8336 42.7303 21.4228C44.1424 22.0305 45.6008 22.5241 47.0917 22.899C47.5791 23.0215 47.9217 23.4587 47.9217 23.9609C47.9217 24.463 47.5791 24.9009 47.091 25.0235C45.6003 25.3981 44.142 25.8918 42.7303 26.4997C39.038 28.0889 35.8073 30.2695 33.038 33.038C30.2695 35.808 28.0889 39.0388 26.4997 42.7303C25.8917 44.1423 25.3978 45.6008 25.0228 47.0917C24.9634 47.3285 24.8267 47.5388 24.6344 47.6891C24.442 47.8395 24.205 47.9213 23.9609 47.9217C23.4587 47.9217 23.0215 47.5791 22.899 47.091C22.5241 45.6003 22.0302 44.142 21.422 42.7303C19.8336 39.038 17.6537 35.8073 14.8837 33.038C12.1145 30.2695 8.88369 28.0889 5.19138 26.4997C3.77962 25.8917 2.32142 25.3978 0.830769 25.0228C0.593936 24.9636 0.383619 24.8271 0.233136 24.6349C0.0826532 24.4426 0.000608909 24.2057 0 23.9616C0 23.4594 0.343385 23.0223 0.830769 22.8997C2.32148 22.5248 3.7797 22.0309 5.19138 21.4228C8.88369 19.8343 12.1152 17.6537 14.8837 14.8844C17.6529 12.1159 19.8336 8.88443 21.4228 5.19212C22.0305 3.78034 22.5241 2.32213 22.899 0.831508C22.958 0.594415 23.0946 0.38384 23.287 0.233201C23.4793 0.082561 23.7165 0.000485916 23.9609 0Z"/></svg><span class="lbl">Mira</span></div>
   </div>
   <nav class="smenu" id="smenu"></nav>
   <!-- ⚠️ `.sutil` IS GONE — Approval / Health / Notifications MOVED into the footer's 3-up row
@@ -19051,7 +19127,7 @@ const CPL = (() => {
   R.forEach(r => { r.fails = devs.filter(d => d.st[r.i] === 'F').length; r.planeIx = CPL_TREE.findIndex(p => cplTreeRules(p).includes(r.i)); });
   return { R, devs };
 })();
-let CPLS = { facets:true, pdView:'4' /* Option 4 is the final design and opens by default (7 Oct 2026; was Option 3) */, scView:'1', dvView:'cards6' /* Option 6 is the final device-page design and opens by default (7 Oct 2026) */, pcView:'gauges' /* Gauges opens by default (request, 1 Dec 2026; was Compact 2) */, tab:'Overview', polView:'grid', polOpen:false, polQ:'', devQ:'', grp:'Rules', q:'', page:0, per:50, f:{}, dr:null, drTab:0, drPage:0, drQ:'', plOpen:{} };
+let CPLS = { facets:true, pdView:'4' /* Option 4 is the final design and opens by default (7 Oct 2026; was Option 3) */, scView:'1', dvView:'cards6' /* Option 6 is the final device-page design and opens by default (7 Oct 2026) */, pcView:'gauges6' /* Gauges 6 is the FINAL policy card (request, 2 Dec 2026); the other ten designs moved to the Module Work artifact and the switcher is gone */, tab:'Overview', polView:'grid', polOpen:false, polQ:'', devQ:'', grp:'Rules', q:'', page:0, per:50, f:{}, dr:null, drTab:0, drPage:0, drQ:'', plOpen:{} };
 
 function cplInit(sub){
   const T = ['Overview','Policies','Explorer'];
@@ -19191,7 +19267,7 @@ function cplOvHTML(){
       const band = ['Secure','Moderate','Poor','Vulnerable'].map(b => { const n = D.filter(d => d.band === b).length;
         return `<div class="cplgw${n ? ' go' : ' z'}"${n ? ` role="button" tabindex="0" data-tip="Show the ${n} ${b} device${n > 1 ? 's' : ''} in Explorer" onclick="cplPostGo('${b}')" onkeydown="if(event.key==='Enter')cplPostGo('${b}')"` : ''}><obs-gauge class="cplgg" value="${n}" total="${N}" severity="${PB[b]}" role="img" aria-label="${b}: ${n} of ${N} devices"></obs-gauge><span>${b}</span></div>`; }).join('');
       const cf = D.filter(d => (CPL_DEV_STREAK[d.n] || 0) >= CPL_STREAK_N);
-      const cont = `<div class="cplgw cplgcf${cf.length ? ' go' : ' z'}"${cf.length ? ` role="button" tabindex="0" onclick="cplContGo()" onkeydown="if(event.key==='Enter')cplContGo()"` : ''} data-tip="${cf.length ? `Show the ${cf.length} failed devices in Explorer · ` + cplEsc(cf.map(d => `${d.n} · ${CPL_DEV_STREAK[d.n]} scans`).join(', ')) + ' · ' : ''}Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)"><obs-gauge class="cplgg" value="${cf.length}" total="${N}" severity="cf" style="--severity-cf:var(--chart-indigo,#8b5cf6)" role="img" aria-label="Failed resources: ${cf.length} of ${N} devices"></obs-gauge><span>Failed resources</span></div>`;
+      const cont = `<div class="cplgw cplgcf${cf.length ? ' go' : ' z'}"${cf.length ? ` role="button" tabindex="0" onclick="cplContGo()" onkeydown="if(event.key==='Enter')cplContGo()"` : ''} data-tip="${cf.length ? `Show the ${cf.length} failed devices in Explorer · ` + cplEsc(cf.map(d => `${d.n} · ${CPL_DEV_STREAK[d.n]} scans`).join(', ')) + ' · ' : ''}Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)"><obs-gauge class="cplgg" value="${cf.length}" total="${N}" severity="cf" style="--severity-cf:var(--severity-down)" role="img" aria-label="Failed resources: ${cf.length} of ${N} devices"></obs-gauge><span>Failed resources</span></div>`;
       return w('Resources Posture', `<div class="cplgauges" title="">${band}<i class="cplgsep" aria-hidden="true"></i>${cont}</div>`, N); })()}
     ${w('Top 10 Failed Resources by Severity', cplScanCmpHTML())}
   </div>`;
@@ -19294,7 +19370,7 @@ const cplPctC = p => p >= 80 ? 'var(--green)' : p >= 60 ? 'var(--yellow)' : p >=
 function cplPolHTML(){
   const P = CPL_DATA.policy, s = cplPolStats(), show = !CPLS.polQ || P.name.toLowerCase().includes(CPLS.polQ.toLowerCase());
   const tb = `<div class="cpltb"><label class="cplsr">${cplSvg('search')}<input type="text" placeholder="Search policies" value="${cplEsc(CPLS.polQ)}" oninput="CPLS.polQ=this.value;cplPolList()"/></label><span class="sp"></span>
-    ${CPLS.polView === 'grid' ? `<obs-radio id="cplPcView" class="cpldvsw" as-button size="small" aria-label="Card visualization" options="${CPL_PC_VIEWS}" value="${CPLS.pcView}"></obs-radio>` : ''}
+    ${CPLS.polView === 'grid' && window.__CPLPCSW ? `<obs-radio id="cplPcView" class="cpldvsw" as-button size="small" aria-label="Card visualization" options="${CPL_PC_VIEWS}" value="${CPLS.pcView}"></obs-radio>` : ''}
     <button class="lhsq" type="button" data-tip="${CPLS.polView === 'grid' ? 'List view' : 'Grid view'}" aria-label="Toggle view" onclick="CPLS.polView=CPLS.polView==='grid'?'list':'grid';cplPaint()">${cplSvg(CPLS.polView === 'grid' ? 'list' : 'grid')}</button></div>`;
   return tb + `<div id="cplPolList">${cplPolListHTML(P, s, show)}</div>`;
 }
@@ -19327,7 +19403,7 @@ function cplPolListHTML(P, s, show){
   return `<div class="cplcards">${show ? cplPcUnwrap(cplPcOne(P, s)) : ''}${cplPcDemoList().map(cplPcDemo).join('')}</div>`;
 }
 function cplPcOne(P, s){
-  if (CPLS.pcView === 'gauges' || CPLS.pcView === 'gauges2' || CPLS.pcView === 'g4' || CPLS.pcView === 'g5') return cplPolCardGaugesHTML(P, s);
+  if (CPLS.pcView === 'gauges' || CPLS.pcView === 'gauges2' || CPLS.pcView === 'gauges3' || CPLS.pcView === 'gauges6' || CPLS.pcView === 'gauges4' || CPLS.pcView === 'gauges5' || CPLS.pcView === 'g4' || CPLS.pcView === 'g5') return cplPolCardGaugesHTML(P, s);
   if (CPLS.pcView === 'bars3') return cplPolCardEasyHTML(P, P.demo ? s : Object.assign({}, s, { n:12, pct:64, rp:54, rf:31, post:s.post.map((q, i) => [q[0], q[1], [4, 5, 2, 1][i]]) }));
   if (CPLS.pcView === 'overview') return cplPolCardOvHTML(P, s);
   if (CPLS.pcView === 'n2' || CPLS.pcView === 'n3') return cplPolCardDevHTML(P, s, CPLS.pcView);
@@ -19432,7 +19508,7 @@ function cplPolCardDevHTML(P, s, v){
   return `<div class="cplcards"><div class="cplpc cplpb cplpd${v === 'n3' ? ' o3' : ''}" onclick="cplPolOpen()" tabindex="0" role="button" aria-label="Open policy ${cplEsc(P.name)}" onkeydown="if(event.key==='Enter')cplPolOpen()">
     ${hd}${body}${ft}</div></div>`;
 }
-const CPL_PC_VIEWS = JSON.stringify([{ value:'gauges', label:'Gauges' } /* first and default (request, 1 Dec 2026) */, { value:'gauges2', label:'Gauges 2' } /* a copy of Gauges (request, 1 Dec 2026) - the card carries .pgc so it can diverge */, { value:'g5', label:'Compact 2' }, { value:'bars', label:'Bars' }, { value:'bars3', label:'Bars 2' } /* a copy of Bars (request, 1 Dec 2026) - the card carries .pb3 so it can diverge */, /* 'overview' moved to the Module Work artifact (30 Nov 2026) - cplPolCardOvHTML stays for its stage */ { value:'bars2', label:'Option 4' }, { value:'g4', label:'Compact' }]).replace(/"/g, '&quot;');
+const CPL_PC_VIEWS = JSON.stringify([{ value:'gauges3', label:'Gauges 3' } /* first and default (request, 2 Dec 2026) - the card carries .pg3 */, { value:'gauges6', label:'Gauges 6' } /* a copy of Gauges 3 (request, 2 Dec 2026) - the card carries .pg3 AND .pg6 so it can diverge */, { value:'gauges', label:'Gauges' } /* first and default (request, 1 Dec 2026) */, { value:'gauges2', label:'Gauges 2' } /* a copy of Gauges (request, 1 Dec 2026) - the card carries .pgc so it can diverge */, { value:'gauges4', label:'Gauges 4' } /* a copy of Gauges 3 (request, 2 Dec 2026) - the card carries .pg4 so it can diverge */, { value:'gauges5', label:'Gauges 5' } /* Gauges 4 + a bar under each figure (request, 2 Dec 2026) - the card carries .pg4 AND .pg5 */, { value:'g5', label:'Compact 2' }, { value:'bars', label:'Bars' }, { value:'bars3', label:'Bars 2' } /* a copy of Bars (request, 1 Dec 2026) - the card carries .pb3 so it can diverge */, /* 'overview' moved to the Module Work artifact (30 Nov 2026) - cplPolCardOvHTML stays for its stage */ { value:'bars2', label:'Option 4' }, { value:'g4', label:'Compact' }]).replace(/"/g, '&quot;');
 /* ⚠️ THE 'overview' CARD IS obs-overview-card's LAYOUT (DS v0.1.240, read off localhost:3000/overview-card, 6 Oct 2026 —
    its shadow CSS copied, not guessed). The ELEMENT is not in the vendored 0.1.166 bundle, so it is rebuilt from the parts
    that bundle has (obs-severity, obs-tag) on the card's own frame and classes:
@@ -19534,19 +19610,26 @@ function cplPolCardGaugesHTML(P, s, bare){
   const pgc = CPLS.pcView === 'gauges2';   /* Gauges 2 (1 Dec 2026, request): Failed resources leaves the posture row for the footer's right end */
   const cell = (k, name, v, col) => `<div class="gc gcn${v ? '' : ' z'}" aria-label="${name}: ${v} of ${s.n} devices"><span class="gn">${true ? `<obs-severity severity="${CPL_BAND_SEV[k] || 'cf'}"${CPL_BAND_SEV[k] ? '' : ` style="--severity-cf:${col}"`}></obs-severity>` : `<i style="background:${col}"></i>`}${name}</span><b style="color:${s.n ? col : 'var(--neutral-light)'}"${s.n && v >= 1000 ? ` data-tip="${nf(v)}"` : ''}>${s.n ? nk(v) : '–'}</b></div>`;   /* no devices scanned (30 Nov 2026): a dash, not a coloured 0 */
   const repTip = `Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)`;
-  const repFt = pgc ? `<span class="sp"></span><span class="frs${rep ? '' : ' z'}" data-tip="${repTip}" aria-label="Failed resources: ${rep} of ${s.n} devices"><obs-severity severity="cf" style="--severity-cf:var(--chart-indigo,#8b5cf6)"></obs-severity>Failed resources<b${s.n && rep >= 1000 ? ` data-tip="${nf(rep)}"` : ''}>${s.n ? nk(rep) : '–'}</b></span>` : '';
+  /* Gauges 3 (2 Dec 2026, request): the Compliance row leaves the top for the footer's right end */
+  const pg3 = CPLS.pcView === 'gauges3' || CPLS.pcView === 'gauges6';   /* Gauges 6 = a copy of Gauges 3 (request, 2 Dec 2026) */
+  const pg5 = CPLS.pcView === 'gauges5';   /* Gauges 5 (2 Dec 2026, request): Gauges 4 with a bar under each figure of the second row */
+  const pg4 = CPLS.pcView === 'gauges4' || pg5;
+  const gbar = (pct, col) => pg5 ? `<i class="gbar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, pct))}%;background:${col}"></i></i>` : '';   /* Gauges 4 (2 Dec 2026, request): Compliance + Failed resources share a second row under the four postures */
+  const kpv = s.n && rp + rf ? `<b class="kpv" style="color:var(--severity-${CPL_BAND_SEV[band]})" aria-label="Compliance ${s.pct}%, ${band}" data-tip="${band}">${s.pct}%</b>` : '<b class="kpv nd" aria-label="No results yet">–</b>';
+  const repFt = pgc ? `<span class="sp"></span><span class="frs${rep ? '' : ' z'}" data-tip="${repTip}" aria-label="Failed resources: ${rep} of ${s.n} devices"><obs-severity severity="cf" style="--severity-cf:var(--severity-down)"></obs-severity>Failed resources<b${s.n && rep >= 1000 ? ` data-tip="${nf(rep)}"` : ''}>${s.n ? nk(rep) : '–'}</b></span>` : '';
   const cells = s.post.map(p => cell(p[0], p[0], p[2], `var(--severity-${CPL_BAND_SEV[p[0]]})`)).join('')
-    + (pgc ? '' : `<i class="gsep" aria-hidden="true"></i>` + cell('rep', 'Failed resources', rep, 'var(--chart-indigo,#8b5cf6)').replace('class="gc gcn', `data-tip="Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)" class="gc gcn gcr`));
+    + (pgc || pg4 ? '' : `<i class="gsep" aria-hidden="true"></i>` + cell('rep', 'Failed resources', rep, 'var(--severity-down)').replace('class="gc gcn', `data-tip="Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)" class="gc gcn gcr`));
   /* g5 = Option 5, a copy of Option 4 (27 Nov 2026) with ONE change: the posture row is Option 1's - each count large under its name */
   const g4 = CPLS.pcView === 'g4' || g5v, pf = rp + rf ? `<span class="rr" aria-label="${nf(rp)} rules passed, ${nf(rf)} failed"><span><b class="ok"${rp >= 1000 ? ` data-tip="${nf(rp)}"` : ''}>${nk(rp)}</b> Pass</span><i class="dv" aria-hidden="true"></i><span><b class="bad"${rf >= 1000 ? ` data-tip="${nf(rf)}"` : ''}>${nk(rf)}</b> Fail</span></span>` : '<span class="rr rrnd" aria-label="No results yet"><span><b>–</b> Pass</span><i class="dv" aria-hidden="true"></i><span><b>–</b> Fail</span></span>';   /* no data (30 Nov 2026, request): "– Pass | – Fail", not a blank corner */
-  return `${bare ? '' : '<div class="cplcards">'}<div class="cplpc cplpb cplpg2${CPLS.pcView === 'g4' ? ' pcmin' : ''}${CPLS.pcView === 'gauges2' ? ' pgc' : ''}${g5v ? ' pc5' : ''}${P.demo ? ' demo' : ''}" onclick="${P.demo ? '' : 'cplPolOpen()'}" tabindex="0" role="button" aria-label="Open policy ${cplEsc(P.name)}" onkeydown="if(event.key==='Enter')cplPolOpen()">
+  return `${bare ? '' : '<div class="cplcards">'}<div class="cplpc cplpb cplpg2${CPLS.pcView === 'g4' ? ' pcmin' : ''}${CPLS.pcView === 'gauges2' ? ' pgc' : ''}${CPLS.pcView === 'gauges3' || CPLS.pcView === 'gauges6' ? ' pg3' : ''}${CPLS.pcView === 'gauges6' ? ' pg6' : ''}${CPLS.pcView === 'gauges4' || CPLS.pcView === 'gauges5' ? ' pg4' : ''}${CPLS.pcView === 'gauges5' ? ' pg5' : ''}${g5v ? ' pc5' : ''}${P.demo ? ' demo' : ''}" onclick="${P.demo ? '' : 'cplPolOpen()'}" tabindex="0" role="button" aria-label="Open policy ${cplEsc(P.name)}" onkeydown="if(event.key==='Enter')cplPolOpen()">
     <div class="hd"><span class="ic">${cplSvg('net')}</span><div class="ttl"><b data-tip="${cplEsc(P.name)}">${cplEsc(P.name)}</b></div><span class="sp"></span>
       ${pf}</div>
     <!-- (27 Nov 2026, request) no "85 rules"; Compliance is the passed / failed counts only - the % ring and the band tag are gone.
          OPTION 4 (g4): no "Compliance" row and no tags - the Pass | Fail line sits at the header's right instead -->
-    ${g4 ? '' : `<div class="kpc"><span class="lb">Compliance</span><span class="sp"></span>${s.n && rp + rf ? `<b class="kpv" style="color:var(--severity-${CPL_BAND_SEV[band]})" aria-label="Compliance ${s.pct}%, ${band}" data-tip="${band}">${s.pct}%</b>` : '<b class="kpv nd" aria-label="No results yet">–</b>'}</div>`}
-    <div class="gr4" role="group" aria-label="Device posture, ${s.n} devices">${cells}</div>
-    <div class="ft"><span class="lb">Last scan</span><span data-tip="${cplEsc(P.ts)}">${P.ago}</span>${repFt}</div></div>${bare ? '' : '</div>'}`;
+    ${g4 || pg3 || pg4 ? '' : `<div class="kpc"><span class="lb">Compliance</span><span class="sp"></span>${kpv}</div>`}
+    <div class="gr4" role="group" aria-label="Device posture, ${s.n} devices">${cells}</div>${pg4 ? `
+    <div class="gr4 g4r2" role="group" aria-label="Compliance and failed resources"><div class="gc gcn gck">${gbar(s.n && rp + rf ? s.pct : 0, `var(--severity-${CPL_BAND_SEV[band]})`)}<span class="gn">Compliance</span>${kpv}</div>${cell('rep', 'Failed resources', rep, 'var(--severity-down)').replace('class="gc gcn', `data-tip="${repTip}" class="gc gcn`).replace(/^(<div[^>]*>)/, '$1' + gbar(s.n ? rep / s.n * 100 : 0, 'var(--severity-down)'))}</div>` : ''}
+    <div class="ft"><span class="lb">Last scan</span><span data-tip="${cplEsc(P.ts)}">${P.ago}</span>${repFt}${pg3 ? `<span class="sp"></span><span class="kpc cft"><span class="lb">Compliance</span>${kpv}</span>` : ''}</div></div>${bare ? '' : '</div>'}`;
 }
 /* BARS 2 - an EASY card (request, 1 Dec 2026: "update new easy UI"). Read top to bottom in one pass: the name, ONE headline
    (the compliance % with its posture word), what that means in rules, the devices as ONE stacked bar with a plain legend, and a
@@ -19893,7 +19976,7 @@ function cplExHTML(){
      obs-icon chevron on each group header, and obs-checkbox per row. The DS's own vertical filter (obs-filters kind=vertical) is a
      visual reference only - it takes no data - so the panel is composed from its atoms. The whole ROW is the hit target: the
      checkbox ignores the pointer and the row toggles it, so a click on the label, the swatch or the count all filter. */
-  const fac = `<obs-input id="cplFacQ" class="cplfsrch" type="search" placeholder="Search" aria-label="Search filters"></obs-input>` +
+  const fac = `<obs-input id="cplFacQ" class="cplfsrch" type="search" block placeholder="Search" aria-label="Search filters"></obs-input>` +
     cplFacetDefs().map(([g, items]) => `<div class="cplfg"><button class="cplfgh" type="button" aria-expanded="true" onclick="const s=this.parentNode.classList.toggle('shut');this.setAttribute('aria-expanded',!s)"><obs-icon name="chevron-down" size="14"></obs-icon>${g}</button>
     ${items.map(([n, c, k]) => { const on = (CPLS.f[g] || []).includes(n);
       return `<div class="cplfi${k ? '' : ' z'}" role="checkbox" tabindex="0" aria-checked="${on}" data-n="${cplEsc(n.toLowerCase())}" onclick="cplFacRow(this,'${g}','${cplEsc(n)}')" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();cplFacRow(this,'${g}','${cplEsc(n)}')}"><obs-checkbox${on ? ' checked' : ''} aria-hidden="true"></obs-checkbox>${c ? `<i style="--c:${c}"></i>` : ''}<span>${cplEsc(n)}</span><em>${k}</em></div>`; }).join('')}</div>`).join('');
@@ -19931,7 +20014,7 @@ function cplTbl(){
   const rows = cplRows(), N = rows.length, per = CPLS.per, pages = Math.max(1, Math.ceil(N / per)); CPLS.page = Math.min(CPLS.page, pages - 1);
   const vis = rows.slice(CPLS.page * per, CPLS.page * per + per), D = CPL.devs.length;
   el.innerHTML = CPLS.grp === 'Rules'
-    ? `<table class="cpltbl"><thead><tr><th style="width:62%">Rule</th><th style="width:10%">Severity</th><th style="width:11%">Assets scanned</th><th style="width:17%">Issues found</th></tr></thead><tbody>${vis.map(r =>
+    ? `<table class="cpltbl"><thead><tr><th style="width:54%">Rule</th><th style="width:12%">Severity</th><th style="width:16%">Assets scanned</th><th style="width:18%">Issues found</th></tr></thead><tbody>${vis.map(r =>
       `<tr onclick="cplDrOpen('rule',${r.i})"><td class="nm" style="--c:${CPL_SEV[r.sev]}" title="${cplEsc(r.n)}">${cplEsc(r.n)}</td><td><span class="cplsv" style="--c:${CPL_SEV[r.sev]}">${r.sev}</span></td><td>${D}</td>
        <td class="mono" style="${r.fails ? '' : 'color:var(--text-dim)'}">${r.fails} (${cplFix(cplPct(r.fails, D))}%)</td></tr>`).join('')}</tbody></table>`
     : `<table class="cpltbl"><thead><tr><th style="width:48%">Resource</th><th style="width:8%">Type</th><th style="width:12%">Severity</th><th style="width:8%">Policies</th><th style="width:8%">Rules</th><th style="width:16%">Compliance</th></tr></thead><tbody>${vis.map(d =>
@@ -19995,7 +20078,7 @@ function cplClampCut(c){ const t = c.querySelector('.t'), b = c.querySelector('.
   let tn = [...t.childNodes].find(n => n.nodeType === 3); if (!tn){ tn = document.createTextNode(''); b.after(tn); }
   if (c.dataset.full == null) c.dataset.full = tn.textContent;
   const full = c.dataset.full; c.classList.add('jt'); tn.textContent = full; b.hidden = true;
-  const lh = parseFloat(getComputedStyle(t).lineHeight) || 20, max = Math.round(lh * (c.classList.contains('l1') ? 1 : 3)) + 2;
+  const lh = parseFloat(getComputedStyle(t).lineHeight) || 20, max = Math.round(lh * (c.classList.contains('l1') ? 1 : c.classList.contains('l2') ? 2 : 3)) + 2;
   if (t.scrollHeight <= max){ return; }
   b.hidden = false; t.appendChild(b);   /* the button follows the text */
   let lo = 0, hi = full.length;
@@ -20067,7 +20150,7 @@ function cplSec(t, b, cls){ return `<div class="cplsec"><h4>${t}</h4><div class=
    version / name / description blocks, Tags as a ruled list. ⚠️ The Remediation text and the Audit instructions were NOT
    harvested (the .94 instance would not open its compliance pages under automation), so those say so instead of inventing
    text; Default Value is the harvested "Expected value". */
-function cplRuleTab(r, t){
+function cplRuleTab0(r, t){
   const x = (CPL_DATA.det || {})[r.i];
   if (!x) return cplSec('Not harvested', 'The live drawer’s text for this rule was not captured.');
   if (t === 'Summary'){
@@ -20082,8 +20165,8 @@ function cplRuleTab(r, t){
       (x.r ? `<div class="cplsec cplrs"><h4>Rationale</h4><div class="b"><span class="cplclamp"><span class="t"><button type="button" class="cplmore" hidden onclick="cplMoreTog(this)">View more</button>${cplEsc(x.r)}<button type="button" class="cplless" onclick="cplMoreTog(this)">View less</button></span></span></div></div>` : '') +
       (x.im ? `<div class="cplsec cplrs"><div class="b"><obs-banner class="cplimp" variant="warning" title="Impact"><span class="cplclamp"><span class="t"><button type="button" class="cplmore" hidden onclick="cplMoreTog(this)">View more</button>${cplEsc(x.im)}<button type="button" class="cplless" onclick="cplMoreTog(this)">View less</button></span></span></obs-banner></div></div>` : '') +
       `<div class="cplsec cplrs"><h4>Assessed resources</h4><div class="b">
-      <div class="cpltb"><label class="cplsr" style="width:320px">${cplSvg('search')}<input type="text" placeholder="Search resources" value="${cplEsc(CPLS.drQ)}" oninput="CPLS.drQ=this.value;cplDrRows()"/></label><span class="sp"></span><button class="lhsq" type="button" data-tip="Export As PDF" onclick="toast('Export as PDF is not built in this prototype')">${cplSvg('pdf')}</button><button class="lhsq" type="button" data-tip="Export As CSV" onclick="cplCsvAssessed()">${cplSvg('csv')}</button></div>
-      <table class="cpltbl"><thead><tr><th style="width:40%">Device</th><th style="width:20%">Type</th><th style="width:20%">Severity</th><th style="width:20%">Result status</th></tr></thead><tbody id="cplDrRows">${cplDrRuleRows(r, rows)}</tbody></table></div></div>`;
+      <div class="cpltb"><label class="cplsr" style="width:320px">${cplSvg('search')}<input type="text" placeholder="Search resources" value="${cplEsc(CPLS.drQ)}" oninput="CPLS.drQ=this.value;CPLS.drPage=0;cplDrRows()"/></label><span class="sp"></span><button class="lhsq" type="button" data-tip="Export As PDF" onclick="toast('Export as PDF is not built in this prototype')">${cplSvg('pdf')}</button><button class="lhsq" type="button" data-tip="Export As CSV" onclick="cplCsvAssessed()">${cplSvg('csv')}</button></div>
+      <table class="cpltbl"><thead><tr><th style="width:40%">Device</th><th style="width:20%">Type</th><th style="width:20%">Severity</th><th style="width:20%">Result status</th></tr></thead><tbody id="cplDrRows">${cplDrRuleRows(r)}</tbody></table><div class="cplpg" id="cplDrPg">${cplDrRulePg(r)}</div></div></div>`;
   }
   /* Audit (1 Dec 2026, request): the Summary tab's shape — "Audit command" (the value, or a DS info banner when the rule has
      none) and "Rule condition" as label | value rows: Check type · Result pattern (a mono field) · Condition · Occurrence.
@@ -20114,34 +20197,102 @@ function cplRuleTab(r, t){
         <div class="cplrpat" title="${cplEsc(fix)}">${cplEsc(fix)}</div></div></div>` +   /* a plain field like Audit's, no prompt cell and no copy (request, 1 Dec 2026) */
       (first ? `<div class="cplsec cplrs"><div class="b"><obs-banner class="cplimp" variant="warning" title="Before you apply">${cplEsc(first)} <a href="#" class="cplseeimp" onclick="event.preventDefault();cplSeeImpact()">See impact</a></obs-banner></div></div>` : '');
   }
+  /* References (2 Dec 2026, request + reference picture): a plain ruled list, one reference per row, no heading or card.
+     A link row opens the page; the row shows the reference itself. */
   if (t === 'References'){
     const refs = x.refs || [];
-    return `<div class="cplsec cplrs"><h4>References <span class="cplcnt">${refs.length}</span></h4><div class="b">${refs.length ? refs.map(u => {
-      const web = /^https?:\/\//.test(u); let host = u; try { host = new URL(u).hostname.replace(/^www\./, ''); } catch(e){}
-      return web ? `<a class="cplref" href="${cplEsc(u)}" target="_blank" rel="noopener noreferrer"><span class="t"><b>${cplEsc(host)}</b><span class="cplrefu"><span class="u" title="${cplEsc(u)}">${cplEsc(u.replace(/^https?:\/\//, ''))}</span><obs-icon name="external-link" size="14" aria-hidden="true"></obs-icon></span></span></a>`
-                 : `<div class="cplref"><span class="t"><span>${cplEsc(u)}</span></span></div>`;
-    }).join('') : '<span class="cplmuted">No references</span>'}</div></div>`;
+    return refs.length ? `<div class="cplrefl">${refs.map(u => /^https?:\/\//.test(u)
+      ? `<a class="r" href="${cplEsc(u)}" target="_blank" rel="noopener noreferrer" title="${cplEsc(u)}">${cplEsc(u.replace(/^https?:\/\//, ''))}</a>`
+      : `<div class="r">${cplEsc(u)}</div>`).join('')}</div>` : '<span class="cplmuted">No references</span>';
   }
   if (t === 'Controls'){
-    const cs = x.ctl || [];
+    const cs = (x.ctl || []).concat(cplCtlDemo(r));   /* + DEMO mappings (request, 2 Dec 2026: "add more demo data") */
     return `<div class="cplsec cplrs"><h4>Mapped controls <span class="cplcnt">${cs.length}</span></h4><div class="b">${cs.length ? `<div class="cplrbox">${cs.map(c => `<div class="cplctl2">
       <div class="v"><span>Controls version</span><obs-tag variant="tag-primary">${cplEsc(c[0])}</obs-tag></div>
-      <div class="d"><b>${cplEsc(c[1])}</b><p>${cplEsc(c[2])}</p></div></div>`).join('')}</div>` : '<span class="cplmuted">No control mappings</span>'}</div></div>`;
+      <div class="d"><b>${cplEsc(c[1])}</b><p><span class="cplclamp l2"><span class="t"><button type="button" class="cplmore" hidden onclick="cplMoreTog(this)">View more</button>${cplEsc(c[2])}<button type="button" class="cplless" onclick="cplMoreTog(this)">View less</button></span></span></p></div></div>`).join('')}</div>` : '<span class="cplmuted">No control mappings</span>'}</div></div>`;
   }
   const tg = (x.tags || []).map(g => { const k = String(g).indexOf(':'); return k < 0 ? ['', g] : [g.slice(0, k), g.slice(k + 1)]; });
   const sc = s => s.split(' ').map((w, j) => j === 0 || /^[A-Z0-9-]+$/.test(w) ? w : w.toLowerCase()).join(' ');
   return `<div class="cplsec cplrs"><h4>Tags <span class="cplcnt">${tg.length}</span></h4><div class="b">${tg.length ? `<div class="cplrbox">${tg.map(([k, v]) => `<div class="cpltg2"><span>${cplEsc(sc(k))}</span><b>${cplEsc(v)}</b></div>`).join('')}</div>` : '<span class="cplmuted">No tags</span>'}</div></div>`;
 }
+
+/* EVERY rule-drawer tab carries 100+ items (request, 2 Dec 2026: "show 100+ demo data ... overall tab"). The tab's own harvested
+   content stays first; under it a searchable list of DEMO items in that tab's own item style, 20 per page. Seeded per rule +
+   tab so a rule draws the same list each time. Hosts are example.com; reference links point at public doc sites. */
+const CPL_DRL_PER = 20;
+function cplRuleTab(r, t){ CPLS.drTabName = t; const h = cplRuleTab0(r, t); return h;   /* the per-tab 100+ demo lists were removed on request (2 Dec 2026); the code below is kept, unreached */
+  const L = { Audit:['Audit checks', 'Search checks'], Remediation:['Remediation by device', 'Search devices'], References:['More references', 'Search references'], Controls:['More control mappings', 'Search controls'], Tags:['More tags', 'Search tags'] }[t];
+  if (!L) return h;
+  const box = t === 'Controls' || t === 'Tags';
+  return h + `<div class="cplsec cplrs"><h4>${L[0]} <span class="cplcnt" id="cplDrLN">${cplDrLList(r).length}</span></h4><div class="b">
+    <div class="cpltb"><label class="cplsr" style="width:320px">${cplSvg('search')}<input type="text" placeholder="${L[1]}" value="${cplEsc(CPLS.drQ)}" oninput="CPLS.drQ=this.value;CPLS.drPage=0;cplDrRows()"/></label></div>
+    <div id="cplDrRows" class="${box ? 'cplrbox' : 'cpldrl'}">${cplDrLRows(r)}</div><div class="cplpg" id="cplDrPg">${cplDrLPg(r)}</div></div></div>`;
+}
+function cplDrLAll(r, t){
+  CPL._drL = CPL._drL || {}; const key = r.i + ':' + t; if (CPL._drL[key]) return CPL._drL[key];
+  let h = ((r.i + 1) * 40503 + t.length * 977) >>> 0; const rnd = () => ((h = (h * 1103515245 + 12345) >>> 0) / 4294967296), pick = a => a[Math.floor(rnd() * a.length)];
+  const cap = v => String(v).charAt(0).toUpperCase() + String(v).slice(1), out = [];
+  const CMDS = ['service password-encryption','ip ssh version 2','no ip http server','logging buffered 64000','aaa new-model','ntp authenticate','no cdp run','banner motd ^C Authorized access only ^C','login block-for 120 attempts 3 within 60','ip ssh time-out 60','no ip source-route','spanning-tree portfast bpduguard default','snmp-server group v3group v3 priv','exec-timeout 10 0','no service pad','ip domain-lookup','archive log config','service timestamps log datetime msec','no ip finger','transport input ssh'];
+  if (t === 'Audit') for (let k = 0; k < 120; k++){ const c = pick(CMDS), neg = rnd() < .35;
+    out.push({ txt:c, html:`<dl class="cplrkv cplrkva"><dt>Check ${k + 1}</dt><dd>${neg ? 'Config file' : 'CLI'}</dd><dt>Result pattern</dt><dd><div class="cplrpat" title="${cplEsc(c)}">${cplEsc(c)}</div></dd><dt>Condition</dt><dd>${neg ? 'Not contain' : 'Contain'}</dd><dt>Occurrence</dt><dd>${rnd() < .6 ? 'Any' : 1 + Math.floor(rnd() * 3)}</dd></dl>` }); }
+  if (t === 'Remediation'){ const c = ((CPL_DATA.det || {})[r.i] || {}).cond, pat = c && c[0] ? c[0][0] : pick(CMDS);
+    cplDrRuleAll(r).forEach(d => out.push({ txt:d.n + ' ' + d.type, html:`<dl class="cplrkv cplrkva"><dt>Device</dt><dd class="mono">${cplEsc(d.n)}</dd><dt>Type</dt><dd>${d.type}</dd><dt>Status</dt><dd><span class="cplsv" style="--c:${d.ok ? 'var(--green)' : 'var(--red)'}">${d.ok ? 'Compliant' : 'Needs fix'}</span></dd>${d.ok ? '' : `<dt>Command</dt><dd><div class="cplrpat" title="${cplEsc(pat)}">${cplEsc(pat)}</div></dd>`}</dl>` })); }
+  if (t === 'References'){ const S = [['www.cisecurity.org','benchmark/cisco'],['www.cisco.com','c/en/us/td/docs/ios-xml/ios/security/config'],['csrc.nist.gov','pubs/sp/800/53'],['attack.mitre.org','techniques'],['www.cisco.com','c/en/us/support/docs/ip/access-lists']];
+    for (let k = 0; k < 120; k++){ const [host, path] = pick(S), u = `https://${host}/${path}/${(k + 1).toString(36)}-${Math.floor(rnd() * 9000 + 1000)}`;
+      out.push({ txt:u, html:`<a class="cplref" href="${cplEsc(u)}" target="_blank" rel="noopener noreferrer"><span class="t"><b>${cplEsc(host.replace(/^www\./, ''))}</b><span class="cplrefu"><span class="u" title="${cplEsc(u)}">${cplEsc(u.replace(/^https?:\/\//, ''))}</span><obs-icon name="external-link" size="14" aria-hidden="true"></obs-icon></span></span></a>` }); } }
+  if (t === 'Controls'){ const N = ['Secure Configuration of Enterprise Assets','Account Management','Access Control Management','Audit Log Management','Network Infrastructure Management','Network Monitoring and Defense','Data Protection','Continuous Vulnerability Management','Malware Defenses','Security Awareness Training'];
+    for (let k = 0; k < 120; k++){ const v = pick(['v8','v7']), a = 1 + Math.floor(rnd() * 18), b = 1 + Math.floor(rnd() * 12), n = pick(N);
+      out.push({ txt:`${v} ${a}.${b} ${n}`, html:`<div class="cplctl2"><div class="v"><span>Controls version</span><obs-tag variant="tag-primary">${v}</obs-tag></div><div class="d"><b>${a}.${b} ${n}</b><p>Establish and maintain ${n.toLowerCase()} for network devices, reviewed and updated annually or when significant enterprise changes occur.</p></div></div>` }); } }
+  if (t === 'Tags'){ const K = [['Benchmark',['CIS','DISA STIG','NIST 800-53','PCI DSS']],['Level',['1','2']],['Plane',['Management','Control','Data']],['Site',['blr','pune','mum','del','hyd']],['Owner',['netops','secops','infra']],['Environment',['production','staging','lab']],['Platform',['IOS XE','NX-OS','Junos','PAN-OS']],['Profile',['L1 - Corporate','L2 - High security']]];
+    for (let k = 0; k < 120; k++){ const [kk, vs] = pick(K), v = pick(vs) + (rnd() < .4 ? '-' + (k + 1) : '');
+      out.push({ txt:kk + ' ' + v, html:`<div class="cpltg2"><span>${kk}</span><b>${cplEsc(v)}</b></div>` }); } }
+  return (CPL._drL[key] = out);
+}
+function cplDrLList(r){ const q = (CPLS.drQ || '').toLowerCase(); return cplDrLAll(r, CPLS.drTabName).filter(x => !q || x.txt.toLowerCase().includes(q)); }
+function cplDrLRows(r){ const L = cplDrLList(r).slice(CPLS.drPage * CPL_DRL_PER, CPLS.drPage * CPL_DRL_PER + CPL_DRL_PER); return L.map(x => x.html).join('') || '<span class="cplmuted">Nothing matches</span>'; }
+function cplDrLPg(r){ const N = cplDrLList(r).length; return cplPgHTML(CPLS.drPage, Math.max(1, Math.ceil(N / CPL_DRL_PER)), N, CPL_DRL_PER, 'CPLS.drPage', 'cplDrRows()', null); }
+/* Controls tab demo mappings (2 Dec 2026, request): eight CIS Controls v8 safeguards, picked per rule so rules differ. */
+const CPL_CTL_DEMO = [
+  ['4.1','Establish and Maintain a Secure Configuration Process','Establish and maintain a secure configuration process for enterprise assets (end-user devices, including portable and mobile, non-computing/IoT devices, and servers) and software (operating systems and applications). Review and update documentation annually, or when significant enterprise changes occur that could impact this safeguard.'],
+  ['4.2','Establish and Maintain a Secure Configuration Process for Network Infrastructure','Establish and maintain a secure configuration process for network devices. Review and update documentation annually, or when significant enterprise changes occur that could impact this safeguard.'],
+  ['4.6','Securely Manage Enterprise Assets and Software','Securely manage enterprise assets and software. Example implementations include managing configuration through version-controlled infrastructure-as-code and accessing administrative interfaces over secure network protocols, such as Secure Shell (SSH) and Hypertext Transfer Protocol Secure (HTTPS). Do not use insecure management protocols, such as Telnet and HTTP, unless operationally essential.'],
+  ['4.7','Manage Default Accounts on Enterprise Assets and Software','Manage default accounts on enterprise assets and software, such as root, administrator, and other pre-configured vendor accounts. Example implementations can include disabling default accounts or making them unusable.'],
+  ['6.3','Require MFA for Externally-Exposed Applications','Require all externally-exposed enterprise or third-party applications to enforce MFA, where supported. Enforcing MFA through a directory service or SSO provider is a satisfactory implementation of this safeguard.'],
+  ['6.5','Require MFA for Administrative Access','Require MFA for all administrative access accounts, where supported, on all enterprise assets, whether managed on-site or through a third-party provider.'],
+  ['8.2','Collect Audit Logs','Collect audit logs. Ensure that logging, per the enterprise\u2019s audit log management process, has been enabled across enterprise assets.'],
+  ['8.5','Collect Detailed Audit Logs','Configure detailed audit logging for enterprise assets containing sensitive data. Include event source, date, username, timestamp, source addresses, destination addresses, and other useful elements that could assist in a forensic investigation.'],
+  ['12.3','Securely Manage Network Infrastructure','Securely manage network infrastructure. Example implementations include version-controlled infrastructure-as-code, and the use of secure network protocols, such as SSH and HTTPS.'],
+  ['12.6','Use of Secure Network Management and Communication Protocols','Use secure network management and communication protocols (e.g., 802.1X, Wi-Fi Protected Access 2 (WPA2) Enterprise or greater).']
+];
+function cplCtlDemo(r){ const n = CPL_CTL_DEMO.length, k0 = (r.i * 3) % n; return Array.from({ length:8 }, (_, k) => CPL_CTL_DEMO[(k0 + k) % n]); }
 function cplSeeImpact(){ CPLS.drTab = 0; cplDrPaint(); setTimeout(() => { const el = document.querySelector('.cpldrb .cplimp'), sc = el && el.closest('.cpldrb'); if (el && sc) sc.scrollTop = el.offsetTop - 16; }, 30); }
 function cplCopy(btn, txt){
   const ok = () => { const ic = btn.querySelector('obs-icon'); if (ic){ ic.setAttribute('name', 'check'); setTimeout(() => ic.setAttribute('name', 'copy'), 1200); } };
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(ok, ok);
   else { const t = document.createElement('textarea'); t.value = txt; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch(e){} t.remove(); ok(); }
 }
-function cplDrRuleRows(r, rows){ return rows.map(([d, ok]) => `<tr onclick="cplDrOpen('res',${CPL.devs.indexOf(d)})"><td class="nm mono" style="--c:${d.bc}">${d.n}</td><td>Router</td><td>${d.band}</td><td><span class="cplsv" style="--c:${ok ? 'var(--green)' : 'var(--red)'}">${ok ? 'Pass' : 'Fail'}</span></td></tr>`).join('') || `<tr><td colspan="4" style="text-align:center;color:var(--text-dim)">No resources match</td></tr>`; }
+/* Assessed resources: the real devices + 120 DEMO devices (request, 2 Dec 2026: "show 100+ demo data"). Seeded per rule so a
+   rule draws the same list every time; demo rows have no device page, so they are not clickable. Names are example.com. */
+const CPL_DR_PER = 20;
+function cplDrRuleAll(r){
+  CPL._drAll = CPL._drAll || {}; if (CPL._drAll[r.i]) return CPL._drAll[r.i];
+  const real = CPL.devs.map((d, k) => ({ n:d.n, type:'Router', band:d.band, bc:d.bc, ok:d.st[r.i] === 'P', idx:k }));
+  let h = (r.i + 1) * 2654435761 >>> 0; const rnd = () => ((h = (h * 1103515245 + 12345) >>> 0) / 4294967296);
+  const T = [['Router','rtr'],['Switch','sw'],['Firewall','fw'],['Load balancer','lb'],['Wireless controller','wlc']], B = ['Secure','Moderate','Poor','Vulnerable'];
+  const pass = .2 + rnd() * .5, demo = [];
+  for (let k = 0; k < 120; k++){ const t = T[Math.floor(rnd() * (k < 60 ? 2 : T.length))], band = B[Math.min(3, Math.floor(rnd() * 4))], site = ['blr','pune','mum','del','hyd'][Math.floor(rnd() * 5)];
+    demo.push({ n:`${t[1]}-${site}-${String(k + 1).padStart(3, '0')}.example.com`, type:t[0], band, bc:`var(--severity-${CPL_BAND_SEV[band]})`, ok:rnd() < pass, idx:-1 }); }
+  return (CPL._drAll[r.i] = real.concat(demo));
+}
+function cplDrRuleList(r){ const q = (CPLS.drQ || '').toLowerCase(); return cplDrRuleAll(r).filter(d => !q || d.n.includes(q) || d.type.toLowerCase().includes(q)); }
+function cplDrRulePg(r){ const N = cplDrRuleList(r).length; return cplPgHTML(CPLS.drPage, Math.max(1, Math.ceil(N / CPL_DR_PER)), N, CPL_DR_PER, 'CPLS.drPage', 'cplDrRows()', null); }
+function cplDrRuleRows(r){ const L = cplDrRuleList(r).slice(CPLS.drPage * CPL_DR_PER, CPLS.drPage * CPL_DR_PER + CPL_DR_PER);
+  return L.map(d => `<tr${d.idx >= 0 ? ` onclick="cplDrOpen('res',${d.idx})"` : ' class="demo"'}><td class="nm mono" style="--c:${d.bc}">${d.n}</td><td>${d.type}</td><td>${d.band}</td><td><span class="cplsv" style="--c:${d.ok ? 'var(--green)' : 'var(--red)'}">${d.ok ? 'Pass' : 'Fail'}</span></td></tr>`).join('') || `<tr><td colspan="4" style="text-align:center;color:var(--text-dim)">No resources match</td></tr>`; }
 function cplDrRows(){
   const el = document.getElementById('cplDrRows'); if (!el || !CPLS.dr) return;
-  if (CPLS.dr.kind === 'rule'){ const r = CPL.R[CPLS.dr.i], q = CPLS.drQ.toLowerCase(); el.innerHTML = cplDrRuleRows(r, CPL.devs.filter(d => !q || d.n.includes(q)).map(d => [d, d.st[r.i] === 'P'])); }
+  if (CPLS.dr.kind === 'rule'){ const r = CPL.R[CPLS.dr.i], pg = document.getElementById('cplDrPg');
+    if (CPLS.drTabName && CPLS.drTabName !== 'Summary'){ el.innerHTML = cplDrLRows(r); if (pg) pg.innerHTML = cplDrLPg(r); const n = document.getElementById('cplDrLN'); if (n) n.textContent = cplDrLList(r).length; }
+    else { el.innerHTML = cplDrRuleRows(r); if (pg) pg.innerHTML = cplDrRulePg(r); } }
   else { el.innerHTML = cplDrResRows(CPL.devs[CPLS.dr.i]); const pg = document.getElementById('cplDrPg'); if (pg) pg.innerHTML = cplDrResPg(CPL.devs[CPLS.dr.i]); }
 }
 function cplDrResList(d){ const q = CPLS.drQ.toLowerCase(); return CPL.R.filter(r => !q || r.n.toLowerCase().includes(q)); }
@@ -20174,7 +20325,7 @@ function cplDrBrkToggleAll(){ const on = !cplDrBrkAllOpen(); cplDrBrkKeys().forE
 /* the rule drawer's Assessed resources as CSV (request, 1 Dec 2026): the rows on screen, search applied */
 function cplCsvAssessed(){ if (!CPLS.dr || CPLS.dr.kind !== 'rule') return; const r = CPL.R[CPLS.dr.i], q = (CPLS.drQ || '').toLowerCase();
   const cell = v => typeof lxCsvCell === 'function' ? lxCsvCell(v) : `"${String(v).replace(/"/g, '""')}"`;
-  const rows = [['device','type','severity','result_status']].concat(CPL.devs.filter(d => !q || d.n.includes(q)).map(d => [d.n, 'Router', d.band, d.st[r.i] === 'P' ? 'Pass' : 'Fail']));
+  const rows = [['device','type','severity','result_status']].concat(cplDrRuleList(r).map(d => [d.n, d.type, d.band, d.ok ? 'Pass' : 'Fail']));
   if (typeof lxDownload === 'function'){ lxDownload('compliance-rule-resources.csv', rows.map(x => x.map(cell).join(',')).join('\n'), 'text/csv'); toast('Exported ' + (rows.length - 1) + ' resources as CSV'); }
   else toast('CSV export is not wired on this page'); }
 function cplCsv(which){
@@ -23128,6 +23279,9 @@ function sumSty(w){
   if (w.pad === false) v.push('--sum-pad:0');
   return v.join(';').replace(/"/g, '&quot;');
 }
+/* the note's ink, for chrome that sits on the note but outside `.ftt` (its ⋮) */
+function ftInk(ft){ try { const ink = (ft.color || 'Default') === 'Default' ? cwFtInk(ft.bg || 'Transparent') : '';
+  return ink || cwFtVal(CW_FT_COLOR, ft.color || 'Default', CW_FT_COLOR[0][1]); } catch (e) { return ''; } }
 function ftHTML(ft, gi, i){
   /* `'draft'` is the editor's live preview — editable, but writing into `CW.ft` rather than
      into a board widget. A Formatting-help cell passes neither and stays documentation. */
@@ -23180,7 +23334,7 @@ function ftHTML(ft, gi, i){
             no hint. The affordance is `cursor:text`, which is the universal signal for
             editable text, and the ⋮ menu's *Edit Widget* is the discoverable path for anyone
             who never tries the gesture. */
-         (live ? ' ondblclick="ftEdit(event,' + ref + ')"' : '') +
+         (live && gi === 'draft' ? ' ondblclick="ftEdit(event,' + ref + ')"' : '') +
          ' style="' + st + vert + 'color:' + col + '">' + body + '</span></div>';
 }
 /* ══ EDIT A NOTE WHERE IT LIVES (19 Sep 2026: "the free text is editable") ═══════════
@@ -23232,6 +23386,7 @@ function ftEdit(ev, gi, i){
   const host = draft ? document.querySelector('#cwPrev .ftt')
                      : document.querySelector('.widget[data-g="' + gi + '"][data-i="' + i + '"] .ftt');
   if (!host || host.dataset.ed) return;
+  if (!draft) return ftEditRich(ev, gi, i, w, host);
   const cur = String(w.text || '');
   host.dataset.ed = '1';
   const wid = host.closest('.widget'); if (wid) wid.draggable = false;
@@ -23296,6 +23451,97 @@ function ftEdit(ev, gi, i){
   FT_ED = { gi, i, done, detach };
   ta.focus();
   ta.setSelectionRange(ta.value.length, ta.value.length);   /* caret at the end, nothing selected */
+}
+/* ══ A NOTE ON THE BOARD IS EDITED AS IT LOOKS (2 Dec 2026) ══════════════════════════════
+   Request: a click opened the markdown SOURCE — the icon's whole `data:image/svg+xml,…` URI, the
+   `**` and `*` marks — which read as an error. The board now edits the RENDERED note in place
+   (`contenteditable` on `.ftt`): the icon stays an icon, bold stays bold, the list stays a list.
+   On commit `ftHtmlMd` turns the DOM back into the same markdown subset `ftMd` reads, so the
+   stored value is still `w.text` and the full editor still shows the source.
+   ⚠️ Only a CHANGE is saved: the baseline is the converted DOM at open, not `w.text`, so an
+   untouched note never rewrites its source (or records a history step) just by being clicked.
+   ⚠️ Paste is plain text — pasted markup would carry tags `ftMd` cannot read back.
+   The editor preview ('draft') keeps the textarea: there the panel field already shows source. */
+function ftHtmlMd(root){
+  const inl = n => [...n.childNodes].map(c => {
+    if (c.nodeType === 3) return c.nodeValue.replace(/ /g, ' ');
+    if (c.nodeType !== 1) return '';
+    const t = c.tagName, x = inl(c);
+    if (t === 'BR') return '\n';
+    if (t === 'IMG') return '![' + (c.getAttribute('alt') || '') + '](' + (c.getAttribute('src') || '') + ')';
+    if (!x.trim() && t !== 'SPAN') return x;
+    if (t === 'B' || t === 'STRONG') return '**' + x + '**';
+    if (t === 'I' || t === 'EM') return '*' + x + '*';
+    if (t === 'U') return '++' + x + '++';
+    if (t === 'CODE') return '`' + x + '`';
+    if (t === 'A'){ const h = c.getAttribute('href') || ''; return h === x ? h : '[' + x + '](' + h + ')'; }
+    if (t === 'SPAN'){
+      if (c.dataset.c) return '{c:' + c.dataset.c + '}' + x + '{/c}';
+      const fs = /^(\d{1,3})px$/.exec(c.style.fontSize || ''); if (fs) return '{' + fs[1] + 'px}' + x + '{/}';
+    }
+    return x;
+  }).join('');
+  const out = [];
+  const blk = n => [...n.childNodes].forEach(c => {
+    if (c.nodeType === 3){ if (c.nodeValue.trim()) out.push(c.nodeValue.trim()); return; }
+    if (c.nodeType !== 1) return;
+    const t = c.tagName;
+    if (/^H[1-3]$/.test(t)){ out.push('#'.repeat(+t[1]) + ' ' + inl(c).trim()); return; }
+    if (t === 'UL' || t === 'OL'){ let k = 0;
+      [...c.children].forEach(li => { const v = inl(li).trim(); if (v) out.push((t === 'UL' ? '- ' : (++k) + '. ') + v); }); return; }
+    if (t === 'P' || t === 'DIV' || t === 'LI'){
+      const v = inl(c); v.split('\n').forEach(l => { if (l.trim()) out.push(l.trim()); }); return; }
+    const v = inl({ childNodes:[c] }); if (v.trim()) out.push(v.trim());
+  });
+  blk(root);
+  return out.join('\n');
+}
+function ftEditRich(ev, gi, i, w, host){
+  const cur = String(w.text || '');
+  host.dataset.ed = '1';
+  const wid = host.closest('.widget'); if (wid) wid.draggable = false;
+  const row = host.closest('.ftw'); if (row) row.classList.add('ftrich');
+  const base = ftHtmlMd(host);
+  try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
+  host.contentEditable = 'true';
+  host.spellcheck = false;
+  const off = () => {
+    host.onblur = host.onkeydown = host.onpaste = null;
+    host.removeAttribute('contenteditable');
+    if (row) row.classList.remove('ftrich');
+    delete host.dataset.ed; FT_ED = null;
+  };
+  const done = keep => {
+    if (!host.dataset.ed) return;
+    const v = ftHtmlMd(host);
+    off();
+    if (document.activeElement === host) host.blur();
+    if (keep && v !== base){
+      histDo('Edit text'); w.text = v; renderCanvas();
+      toast(v.trim() ? 'Text updated' : 'Text cleared');
+    } else renderCanvas();
+  };
+  host.onkeydown = e => {
+    e.stopPropagation();
+    if (e.key === 'Escape'){ e.preventDefault(); done(false); }
+    else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ e.preventDefault(); done(true); }
+  };
+  host.onpaste = e => { e.preventDefault();
+    const t = (e.clipboardData || window.clipboardData).getData('text/plain');
+    document.execCommand('insertText', false, t); };
+  host.onblur = () => done(true);
+  FT_ED = { gi, i, done, detach: off };
+  host.focus();
+  /* the caret lands where you clicked, not at the start */
+  const sel = getSelection();
+  let r = null;
+  if (ev && ev.clientX != null){
+    if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(ev.clientX, ev.clientY);
+    else if (document.caretPositionFromPoint){ const p = document.caretPositionFromPoint(ev.clientX, ev.clientY);
+      if (p){ r = document.createRange(); r.setStart(p.offsetNode, p.offset); } }
+  }
+  if (!r || !host.contains(r.startContainer)){ r = document.createRange(); r.selectNodeContents(host); r.collapse(false); }
+  sel.removeAllRanges(); sel.addRange(r);
 }
 /* ⚠️ `"` IS ESCAPED TOO, AND IT CLOSED A LATENT HOLE IN THE LINK RULE (19 Sep 2026).
    Until the image rule below there was nothing here that put source text into an ATTRIBUTE, so
@@ -25496,7 +25742,7 @@ function renderCanvas(){
           let noAi = false; try { noAi = dashState.cur === 'ui_pmg' && TABS[gi] === 'Memory'; } catch (e) {}
           const dots = (w.t==='freetext' || w.t==='aisum' || noAi ? ''
               : `<span class="wai" data-tip="AI summary" onclick="event.stopPropagation();openWAI(${gi},${i})">${waiIcon()}</span>`) +
-            `<span class="wdots" data-tip="Widget actions" onclick="openWMenu(event,${gi},${i})">⋮</span>` +
+            `<span class="wdots" data-tip="Widget actions" onclick="openWMenu(event,${gi},${i})">${ico('ellipsis-v','wdi')}</span>` +
             (editMode?`<span class="wremove" title="Remove" onclick="event.stopPropagation();curG=${gi};curW=${i};wRemove()">✕</span>`:'');
           const extra = w.t==='honey'? `<span class="wcount">${w.n} monitors</span>`:'';
           const dnd = `draggable="true" ondragstart="wDragStart(event,${gi},${i})" ondragend="wDragEnd()" ondragover="wDragOver(event,${gi},${i})" ondrop="wDrop(event,${gi},${i})"`;
@@ -25527,7 +25773,7 @@ function renderCanvas(){
              would take Edit / Clone / Remove with it and strand the widget on the board. */
           if(w.t!=='freetext' && w.t!=='aisum') return card(w.t==='cmp' && w.cmpopt>1 ? ' wcmp' + w.cmpopt : '', w.rows?0:w.h, wBody(w, gi, i));   /* .wcmp2 = Trend Compare option 2's hook */
           /* the AI Summary has no title strip either (30 Nov 2026) - it takes the Free Text frame; its title is drawn inside, see sumHTML */
-          return `<div class="widget${w.t==='aisum'?' wft wsum':w.t==='freetext'?' wft'+(w.ftopt===2?' wft2':'')+(typeof cwFtBg==='function'&&cwFtBg(w.bg||'Transparent')==='transparent'?' wftbare':''):''}" ${dnd} data-g="${gi}" data-i="${i}" data-h="${w.rows?0:w.h}" style="${dims}"><div class="whead">${WGRIP}${w.title}${extra}${w.t==='freetext'||w.t==='aisum'?'':tb}${dots}</div><div class="wbody">${wBody(w, gi, i)}</div>${WGRIPS}</div>`;
+          return `<div class="widget${w.t==='aisum'?' wft wsum':w.t==='freetext'?' wft'+(w.ftopt===2?' wft2':'')+(typeof cwFtBg==='function'&&cwFtBg(w.bg||'Transparent')==='transparent'?' wftbare':''):''}" ${dnd} data-g="${gi}" data-i="${i}" data-h="${w.rows?0:w.h}" style="${dims}${w.t==='freetext'&&ftInk(w)?';--ftink:'+ftInk(w).replace(/"/g,'&quot;'):''}"><div class="whead">${WGRIP}${w.title}${extra}${w.t==='freetext'||w.t==='aisum'?'':tb}${dots}</div><div class="wbody">${wBody(w, gi, i)}</div>${WGRIPS}</div>`;
         };
   const TOPS = ungrouped ? '' : WIDGETS.map((ws, gi) => (ws || []).map((w, i) => wBS(w) ? wCell(w, i, gi) : '').join('')).join('');
   g.innerHTML = (TOPS ? `<div class="dgrid12 dtopsum" style="gap:${gap}px">` + TOPS + `</div>` : '') + TABS.map((name, gi) => {
@@ -28945,6 +29191,9 @@ document.addEventListener('mouseover', e => {
       : o === '5' ? WTBH_ARROW + 'Click for actions'
       : WTBH_ARROW + 'Click for actions';
     (document.getElementById('view-dashboard') || document.body).appendChild(h); }
+  /* a Free Text note edits on click, so its hint says so (2 Dec 2026) */
+  const isFt = !!t.querySelector('.ftt.fted'); if (h.dataset.ft !== String(isFt) && o !== '3'){ h.dataset.ft = String(isFt);
+    h.innerHTML = WTBH_ARROW + (isFt ? 'Click to edit' : o === '1' ? 'Click for quick actions' : 'Click for actions'); }
   if (WTBH_W && WTBH_W !== t) WTBH_W.classList.remove('wtbhl');
   const r = t.getBoundingClientRect(); h.classList.add('on');
   if (o === '4'){ WTBH_W = t; t.classList.add('wtbhl'); h.style.left = Math.round(r.right - h.offsetWidth - 10) + 'px'; h.style.top = Math.round(r.top + 8) + 'px'; return; }
@@ -29191,6 +29440,15 @@ document.addEventListener('click', e => {
   if (!w || e.target.closest('.wdsact,.wdots,.wai,.wremove,.wrz,.wrzE,.wrzS,a,button,input,textarea,select,obs-button,obs-switch,.ftedit')
       || document.body.classList.contains('vhprev') || (window.getSelection && String(window.getSelection()))){
     if (WSEL && !(w && w === WSEL)) wSelClear();
+    return;
+  }
+  /* A Free Text note edits on a SINGLE click (request, 2 Dec 2026: "when I click the widget, edit it") —
+     a click on the note's text opens the in-place editor instead of selecting the widget. The ⋮ menu
+     still carries Edit / Clone / Remove; links inside the note keep following (excluded above). */
+  const ft = e.target.closest('.ftt.fted');
+  if (ft && w.querySelector('.ftt.fted') === ft){
+    clearTimeout(wSelT); if (WSEL) wSelClear();
+    ftEdit(e, +w.dataset.g, +w.dataset.i);
     return;
   }
   clearTimeout(wSelT);
@@ -42025,7 +42283,7 @@ function cwRowHTML(r, n, src){
     ' placeholder="' + ph + '" aria-label="' + lab + '" options="' + J(list.map(o => ({ value:o, label:o }))) + '"></obs-select>';
   const btn = (cls, variant, icon, tip, call) => '<obs-button class="cwqbtn ' + cls + '" squared variant="' + variant + '" aria-label="' + tip + '" data-tip="' + tip +
     '" onclick="dsTap(this)&&' + call + '"><obs-icon name="' + icon + '"></obs-icon></obs-button>';
-  return '<div class="cwqr">' +
+  return '<div class="cwqr' + (n > 0 ? ' nolab' : '') + '">' +
     '<div class="cwqf c' + (!r.ctr ? ' err' : '') + '"><div class="k">Counter <b>*</b></div>' + sel('ctr', src.ctr, 'Select Counter', 'Counter', true) + '</div>' +
     '<div class="cwqf a"><div class="k">Aggregation <b>*</b></div>' + sel('agg', CW_AGG, 'Select', 'Aggregation') + '</div>' +
     '<div class="cwqf sf"><div class="k">Source Filter</div>' + sel('sf', CW_SF, 'Select', 'Source Filter') + '</div>' +
@@ -42033,9 +42291,13 @@ function cwRowHTML(r, n, src){
       String(r.src || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;') + '"></obs-input></div>' +
     '<div class="cwqf rb"><div class="k">Result By</div>' + sel('by', src.by, 'Select', 'Result By') + '</div>' +
     btn('sum' + (r.sum ? ' on' : ''), r.sum ? 'primary' : 'default', 'sigma', r.sum ? 'Remove the summary series' : 'Add a summary row (Σ)', 'cwSum(' + n + ')') +
-    (n === 0 ? (CW.viz === 'cmp' ? '' : btn('add', 'default', 'plus', 'Add another counter to this widget', 'cwAddRow()'))   /* a Single Value card reads ONE counter - no ⊕ (request, 23 Nov 2026) */
-             : btn('rm', 'default', 'times-circle', 'Remove this counter', 'cwDelRow(' + n + ')')) +
-    '</div>';
+    /* ⊗ / ⊕ are BARE icons as live 10.0.1 draws them (request, 2 Dec 2026): a red ⊗ on every row after the first, and ONE ⊕ on
+       the last row only. A Single Value card reads ONE counter - no ⊕ (request, 23 Nov 2026). */
+    /* one fixed-width slot on EVERY row, so the fields line up down the rows whatever the row carries */
+    '<span class="cwqact">' +
+    (n > 0 ? btn('rm bare', 'transparent', 'times-circle', 'Remove this counter', 'cwDelRow(' + n + ')') : '') +
+    (n === CW.rows.length - 1 && CW.viz !== 'cmp' ? btn('add bare', 'transparent', 'plus-circle', 'Add another counter to this widget', 'cwAddRow()') : '') +
+    '</span></div>';
 }
 /* the row's DS controls: values as properties (options exist by then), change → cwSet */
 function cwRowsBind(){
@@ -46697,7 +46959,7 @@ function dsTap(el){ const r = el.getRootNode && el.getRootNode(); if (r && r.hos
       /* Single Value › Threshold rows (25 Nov 2026, "remove the border inside"): the value box has no frame of its own - the row's cell
          dividers do that job; keyboard focus still shows */
       ':host(.svthx) .ip,:host(.svthx) .ip:hover{border-color:transparent;background:transparent}',
-    'OBS-BUTTON':':host(.cwqbtn) .btn{width:32px;min-width:32px;height:32px;min-height:32px;padding:0}:host(.mdsfr) .btn{width:22px;min-width:22px;height:22px;min-height:22px;padding:0;border-color:transparent;background:transparent;color:inherit}:host(.mdsfr) .btn:hover{background:color-mix(in srgb,currentColor 12%,transparent)}:host(.cwqbtn.rm:hover) .btn{color:var(--severity-critical);border-color:var(--severity-critical)}',
+    'OBS-BUTTON':':host(.cwqbtn) .btn{width:32px;min-width:32px;height:32px;min-height:32px;padding:0}:host(.mdsfr) .btn{width:22px;min-width:22px;height:22px;min-height:22px;padding:0;border-color:transparent;background:transparent;color:inherit}:host(.mdsfr) .btn:hover{background:color-mix(in srgb,currentColor 12%,transparent)}:host(.cwqbtn.rm:hover) .btn{color:var(--severity-critical);border-color:var(--severity-critical)}:host(.cwqbtn.bare) .btn{width:24px;min-width:24px;border-color:transparent;background:transparent;color:var(--page-text-color)}:host(.cwqbtn.bare) .btn:hover{background:transparent;border-color:transparent}:host(.cwqbtn.rm.bare) .btn,:host(.cwqbtn.rm.bare:hover) .btn{color:var(--severity-critical);border-color:transparent}:host(.cwqbtn.bare) obs-icon{font-size:18px}',
     'OBS-MODAL':':host(.apv-ok) .title{color:var(--secondary-green)}:host(.apv-no) .title{color:var(--secondary-red)}',
     /* Approval's Columns chooser: the eye trigger takes the toolbar squares' own neutral-lightest fill (the select's icon
        trigger is the outlined default button, so it stood apart from PDF / CSV beside it); its column names take the page

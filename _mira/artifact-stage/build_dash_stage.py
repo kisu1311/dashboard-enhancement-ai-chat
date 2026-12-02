@@ -112,7 +112,7 @@ drv = r"""<script>
         wSelect(ww); document.title='READY'; return; }
       /* Compliance › Policies › the policy card (27 Nov 2026): Option 1 the 'gauges' card (the user's screenshot), Options 2 & 3 the device-led designs */
       if(S.key==='cplpc'){ if(typeof cplInit!=='function'){ if(n<40) return setTimeout(function(){go(n+1)},150); document.title='ERR no compliance'; return; }
-        CPLS.polView='grid'; CPLS.polOpen=false; CPLS.pcView=/6/.test(S.v||'')?'overview':/5/.test(S.v||'')?'g5':/4/.test(S.v||'')?'g4':/3/.test(S.v||'')?'n3':/2/.test(S.v||'')?'n2':'gauges'; selectModuleByName('Compliance'); cplInit('Policies');
+        CPLS.polView='grid'; CPLS.polOpen=false; CPLS.pcView=/^p:/.test(S.v||'')?S.v.slice(2):/6/.test(S.v||'')?'overview':/5/.test(S.v||'')?'g5':/4/.test(S.v||'')?'g4':/3/.test(S.v||'')?'n3':/2/.test(S.v||'')?'n2':'gauges'; selectModuleByName('Compliance'); cplInit('Policies');
         setTimeout(function(){ document.title=document.querySelector('.cplpc')?'READY':'ERR no card'; },300); return; }
       /* Compliance › Policies › a policy's page, the KPI row (27 Nov 2026): Options 1-3 moved off the page; Option 4 is the page */
       if(S.key==='cplpd'){ if(typeof cplInit!=='function'){ if(n<40) return setTimeout(function(){go(n+1)},150); document.title='ERR no compliance'; return; }
