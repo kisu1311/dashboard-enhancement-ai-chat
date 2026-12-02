@@ -9013,6 +9013,25 @@ html[data-theme="light"] .lhtok{--lh-line:#e3e8f2;--lh-arrow:#6a7fa0;--lh-title:
 #cplOv.cplov > :nth-child(4),#cplOv.cplov > :nth-child(5){grid-column:span 3}
 #cplOv.cplov{grid-template-rows:260px 260px auto}
 #cplOv.cplov > :nth-child(6){grid-column:1 / -1;grid-row:span 1}   /* its row takes its content's height (search + table + foot), the two rows above stay 260px */
+/* RESPONSIVE OVERVIEW (request, 2 Dec 2026): the board reflows on the width it actually has (a container query, so a zoomed
+   browser or an open side panel counts too), not on the window. Under 1150px: Score | Trend on row 1, Rule Assessment on its own
+   row, then the two dial cards side by side. Under 760px: one widget per row. Every widget keeps its 260px height; the table
+   (6th) keeps its own. */
+:has(> #cplOv){container:cplov / inline-size}
+#cplOv .cpltr{container-type:inline-size}
+@container cplov (max-width:1150px){
+  #cplOv.cplov{grid-template-rows:none;grid-auto-rows:auto}
+  #cplOv.cplov > :not(:nth-child(6)){height:260px}
+  #cplOv.cplov > :nth-child(1){grid-column:span 3}
+  #cplOv.cplov > :nth-child(2){grid-column:span 5}
+  #cplOv.cplov > :nth-child(3){grid-column:1 / -1}
+  #cplOv.cplov > :nth-child(4),#cplOv.cplov > :nth-child(5){grid-column:span 4}
+}
+@container cplov (max-width:760px){
+  #cplOv.cplov > *{grid-column:1 / -1 !important}
+}
+/* the trend's date labels: every other one once a label would no longer fit whole (they ellipsised to "Jun ...") */
+@container (max-width:780px){ #cplOv .cpltx span:nth-child(even){visibility:hidden} #cplOv .cpltx span{overflow:visible;text-overflow:clip} }
 /* Last scan vs previous scan (27 Nov 2026): one row per device, previous % -> last % as two thin bars, the change as an obs-tag,
    newly failing / fixed rule counts. A declared composition - the DS ships no comparison list; every colour is a token. */
 /* inner margins on the DS scale (27 Nov 2026, "update using the obs design system"): the widget card's own body padding (12px) is
@@ -14781,6 +14800,11 @@ body:not(:has(#view-dashboard.on)) .ntfpos{display:none}   /* the switch belongs
 .waeml .waemh:first-child{padding-top:4px}
 .waemi.waesg2 .waesgic{color:var(--ai-2,var(--teal))}
 .waemi.waesg.waesg2{height:32px!important;min-height:0;align-items:center!important;padding-top:0!important;padding-bottom:0!important;gap:10px!important}
+
+/* 2 Dec 2026 - the rail's Mira row draws its star on the brand ramp (blue -> violet -> magenta), like the Mira header logo */
+
+/* 2 Dec 2026 - the Mira row: gradient star at rest, a plain white star on the active (filled) row, like every other active rail row */
+#sbMira.on .ic path{fill:currentColor!important}
 </style>
 <style id="df-moved">/* MOVED TO THE ARTIFACT (request, 25 Nov 2026): the dashboard filter - the header button and the
   Monitor · Group · Tag · + Filter row - now lives in the Module work artifact's Dashboard section. The code stays; dash-stage.html
@@ -14914,7 +14938,7 @@ body:not(.dfstage) #dfTog,body:not(.dfstage) #dashFltRow{display:none!important}
     <div class="sitem airail" id="sbAI" data-tip="Ask AI" onclick="aiOpen()"><svg class="ic aisprk" data-aispark viewBox="0 0 48 48"></svg><span class="lbl">Ask AI</span></div>
     <div class="sitem" id="sbSearch" data-tip="Search  ⌘K" onclick="openSearch()"><svg class="ic" viewBox="0 0 48 48" id="sbSearchIc"></svg><span class="lbl">Search<span class="kbd" id="sbKbd">⌘ K</span></span></div>
     <!-- Mira — the live assistant page cloned from build 10.0.1 (`mira.html`, 16 Nov 2026) -->
-    <div class="sitem" id="sbMira" data-tip="Mira" onclick="location.href='mira.html'"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.7 5 4.5 8.8 9.5 9.5-5 .7-8.8 4.5-9.5 9.5-.7-5-4.5-8.8-9.5-9.5 5-.7 8.8-4.5 9.5-9.5z" fill="currentColor"/></svg><span class="lbl">Mira</span></div>
+    <div class="sitem" id="sbMira" data-tip="Mira" onclick="location.href='mira.html'"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="sbmirag" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(45.7817 23.9609) rotate(-165.676) scale(43.3694 27.715)"><stop stop-color="rgb(76, 177, 254)"/><stop offset="0.547969" stop-color="rgb(115, 30, 251)"/><stop offset="0.907125" stop-color="rgb(249, 17, 227)"/></radialGradient></defs><path style="fill:url(#sbmirag)" d="M23.9609 0C24.463 0 24.9009 0.343385 25.0235 0.830769C25.3981 2.32146 25.8918 3.77968 26.4997 5.19138C28.0889 8.88369 30.2695 12.1152 33.038 14.8837C35.808 17.6529 39.0388 19.8336 42.7303 21.4228C44.1424 22.0305 45.6008 22.5241 47.0917 22.899C47.5791 23.0215 47.9217 23.4587 47.9217 23.9609C47.9217 24.463 47.5791 24.9009 47.091 25.0235C45.6003 25.3981 44.142 25.8918 42.7303 26.4997C39.038 28.0889 35.8073 30.2695 33.038 33.038C30.2695 35.808 28.0889 39.0388 26.4997 42.7303C25.8917 44.1423 25.3978 45.6008 25.0228 47.0917C24.9634 47.3285 24.8267 47.5388 24.6344 47.6891C24.442 47.8395 24.205 47.9213 23.9609 47.9217C23.4587 47.9217 23.0215 47.5791 22.899 47.091C22.5241 45.6003 22.0302 44.142 21.422 42.7303C19.8336 39.038 17.6537 35.8073 14.8837 33.038C12.1145 30.2695 8.88369 28.0889 5.19138 26.4997C3.77962 25.8917 2.32142 25.3978 0.830769 25.0228C0.593936 24.9636 0.383619 24.8271 0.233136 24.6349C0.0826532 24.4426 0.000608909 24.2057 0 23.9616C0 23.4594 0.343385 23.0223 0.830769 22.8997C2.32148 22.5248 3.7797 22.0309 5.19138 21.4228C8.88369 19.8343 12.1152 17.6537 14.8837 14.8844C17.6529 12.1159 19.8336 8.88443 21.4228 5.19212C22.0305 3.78034 22.5241 2.32213 22.899 0.831508C22.958 0.594415 23.0946 0.38384 23.287 0.233201C23.4793 0.082561 23.7165 0.000485916 23.9609 0Z"/></svg><span class="lbl">Mira</span></div>
   </div>
   <nav class="smenu" id="smenu"></nav>
   <!-- ⚠️ `.sutil` IS GONE — Approval / Health / Notifications MOVED into the footer's 3-up row
