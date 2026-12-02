@@ -19103,7 +19103,7 @@ const CPL = (() => {
   R.forEach(r => { r.fails = devs.filter(d => d.st[r.i] === 'F').length; r.planeIx = CPL_TREE.findIndex(p => cplTreeRules(p).includes(r.i)); });
   return { R, devs };
 })();
-let CPLS = { facets:true, pdView:'4' /* Option 4 is the final design and opens by default (7 Oct 2026; was Option 3) */, scView:'1', dvView:'cards6' /* Option 6 is the final device-page design and opens by default (7 Oct 2026) */, pcView:'gauges3' /* Gauges 3 opens by default (request, 2 Dec 2026; was Gauges) */, tab:'Overview', polView:'grid', polOpen:false, polQ:'', devQ:'', grp:'Rules', q:'', page:0, per:50, f:{}, dr:null, drTab:0, drPage:0, drQ:'', plOpen:{} };
+let CPLS = { facets:true, pdView:'4' /* Option 4 is the final design and opens by default (7 Oct 2026; was Option 3) */, scView:'1', dvView:'cards6' /* Option 6 is the final device-page design and opens by default (7 Oct 2026) */, pcView:'gauges6' /* Gauges 6 is the FINAL policy card (request, 2 Dec 2026); the other ten designs moved to the Module Work artifact and the switcher is gone */, tab:'Overview', polView:'grid', polOpen:false, polQ:'', devQ:'', grp:'Rules', q:'', page:0, per:50, f:{}, dr:null, drTab:0, drPage:0, drQ:'', plOpen:{} };
 
 function cplInit(sub){
   const T = ['Overview','Policies','Explorer'];
@@ -19346,7 +19346,7 @@ const cplPctC = p => p >= 80 ? 'var(--green)' : p >= 60 ? 'var(--yellow)' : p >=
 function cplPolHTML(){
   const P = CPL_DATA.policy, s = cplPolStats(), show = !CPLS.polQ || P.name.toLowerCase().includes(CPLS.polQ.toLowerCase());
   const tb = `<div class="cpltb"><label class="cplsr">${cplSvg('search')}<input type="text" placeholder="Search policies" value="${cplEsc(CPLS.polQ)}" oninput="CPLS.polQ=this.value;cplPolList()"/></label><span class="sp"></span>
-    ${CPLS.polView === 'grid' ? `<obs-radio id="cplPcView" class="cpldvsw" as-button size="small" aria-label="Card visualization" options="${CPL_PC_VIEWS}" value="${CPLS.pcView}"></obs-radio>` : ''}
+    ${CPLS.polView === 'grid' && window.__CPLPCSW ? `<obs-radio id="cplPcView" class="cpldvsw" as-button size="small" aria-label="Card visualization" options="${CPL_PC_VIEWS}" value="${CPLS.pcView}"></obs-radio>` : ''}
     <button class="lhsq" type="button" data-tip="${CPLS.polView === 'grid' ? 'List view' : 'Grid view'}" aria-label="Toggle view" onclick="CPLS.polView=CPLS.polView==='grid'?'list':'grid';cplPaint()">${cplSvg(CPLS.polView === 'grid' ? 'list' : 'grid')}</button></div>`;
   return tb + `<div id="cplPolList">${cplPolListHTML(P, s, show)}</div>`;
 }
