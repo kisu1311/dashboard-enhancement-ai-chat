@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upgrading Motadata</title>
+<!-- The page the browser lands on while the PRIMARY application server is down for its upgrade (Health › Upgrade,
+     3 Dec 2026). The product's own URL is unavailable for those minutes, so the upgrade screen lives at its own address;
+     when Motadata is back it returns to the page it came from (?from=), which resumes the run at "Upgrade the secondary".
+     Not an option page — listed in _sync_variants.js NOT_OPTIONS. Tokens: the DS stylesheet (light on :root, dark on
+     [data-theme='dark-theme']); components: obs-steps + obs-progress from the vendored bundle. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="_ds/observeops-ds.css">
+<script>
+  (function(){ var m = 'dark'; try { m = localStorage.getItem('oo-theme') || 'dark'; } catch (e) {}
+    if (m === 'auto') m = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    if (m !== 'light') document.documentElement.setAttribute('data-theme', 'dark-theme'); })();
+</script>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--page-background-color);color:var(--page-text-color);
+    display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  /* the tiled logo-outline pattern — a mask, so its ink is a token */
+  body::before{content:"";position:absolute;inset:0;background:var(--border-color);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg transform='translate(17 17) scale(1.08)' fill='none' stroke='%23000' stroke-width='.9' stroke-linejoin='round'%3E%3Cpath d='M13.9922 9.99629V0.167969C19.0183 1.00752 22.981 4.97021 23.8205 9.99629H13.9922Z'/%3E%3Cpath d='M23.9888 12.2574C23.8545 18.7612 18.5373 24 12 24C5.46269 24 0 18.6269 0 12C0 11.3172 0.0559702 10.6455 0.16791 9.99624C1.10821 4.41045 5.91045 0.123134 11.7426 0V4.95895C8.68656 5.0709 6.12314 7.15298 5.29478 9.98504C5.10448 10.6119 5.00373 11.2836 5.00373 11.9888C5.00373 15.8731 8.13808 19.0186 12 19.0186C12.694 19.0186 13.3657 18.9179 14.0038 18.7276C16.8134 17.8881 18.8843 15.3134 18.9962 12.2462H24L23.9888 12.2574Z'/%3E%3C/g%3E%3C/svg%3E") 0 0/60px 60px repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg transform='translate(17 17) scale(1.08)' fill='none' stroke='%23000' stroke-width='.9' stroke-linejoin='round'%3E%3Cpath d='M13.9922 9.99629V0.167969C19.0183 1.00752 22.981 4.97021 23.8205 9.99629H13.9922Z'/%3E%3Cpath d='M23.9888 12.2574C23.8545 18.7612 18.5373 24 12 24C5.46269 24 0 18.6269 0 12C0 11.3172 0.0559702 10.6455 0.16791 9.99624C1.10821 4.41045 5.91045 0.123134 11.7426 0V4.95895C8.68656 5.0709 6.12314 7.15298 5.29478 9.98504C5.10448 10.6119 5.00373 11.2836 5.00373 11.9888C5.00373 15.8731 8.13808 19.0186 12 19.0186C12.694 19.0186 13.3657 18.9179 14.0038 18.7276C16.8134 17.8881 18.8843 15.3134 18.9962 12.2462H24L23.9888 12.2574Z'/%3E%3C/g%3E%3C/svg%3E") 0 0/60px 60px repeat}
+  .in{position:relative;display:flex;flex-direction:column;align-items:center;gap:32px;width:min(595px,calc(100vw - 32px))}
+  .logo{display:flex;align-items:center;font-size:34px;font-weight:600;letter-spacing:-.5px;color:var(--page-text-color)}
+  .logo svg{width:22px;height:22px;margin:7px 1px 0}
+  /* the card, to the supplied container spec: column · padding 35 · 595 wide; one 8px scale inside */
+  .card{display:flex;flex-direction:column;gap:24px;width:595px;max-width:100%;min-height:196px;padding:35px;
+    border:1px solid var(--border-color);border-radius:8px;background:var(--widget-background)}
+  .hd{display:flex;flex-direction:column;gap:8px}
+  h1{margin:0;font-size:22px;line-height:28px;font-weight:600}
+  p{margin:0;font-size:13px;line-height:1.5;color:var(--neutral-light)}
+  obs-steps{display:block}
+  .pg{display:flex;flex-direction:column;gap:8px}
+  .lbl{display:flex;justify-content:space-between;gap:16px;font-size:12px;line-height:16px;color:var(--neutral-light)}
+  .lbl span:first-child{color:var(--page-text-color)}
+  .lbl span:last-child{font-variant-numeric:tabular-nums}
+</style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+<body>
+<div class="in">
+  <div class="logo">m<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.9922 9.99629V0.167969C19.0183 1.00752 22.981 4.97021 23.8205 9.99629H13.9922Z" fill="#F37564"/><path d="M23.9888 12.2574C23.8545 18.7612 18.5373 24 12 24C5.46269 24 0 18.6269 0 12C0 11.3172 0.0559702 10.6455 0.16791 9.99624C1.10821 4.41045 5.91045 0.123134 11.7426 0V4.95895C8.68656 5.0709 6.12314 7.15298 5.29478 9.98504C5.10448 10.6119 5.00373 11.2836 5.00373 11.9888C5.00373 15.8731 8.13808 19.0186 12 19.0186C12.694 19.0186 13.3657 18.9179 14.0038 18.7276C16.8134 17.8881 18.8843 15.3134 18.9962 12.2462H24L23.9888 12.2574Z" fill="currentColor"/></svg>tadata</div>
+  <div class="card">
+    <div class="hd"><h1>Upgrading Motadata</h1><p>Motadata is down while it upgrades. The login page opens when it is back.</p></div>
+    <obs-steps id="st" direction="vertical" size="small"></obs-steps>
+    <div class="pg"><div class="lbl"><span id="cap"></span><span id="pct"></span></div><obs-progress id="pb"></obs-progress></div>
+  </div>
+</div>
+<script src="_ds/observeops-elements.umd.js"></script>
+<script>
+  function goBack(url){ location.replace(url); }
+  function closeTab(){ window.close(); }
+  const q = new URLSearchParams(location.search);
+  const FROM = /^[\w.-]+\.html$/.test(q.get('from') || '') ? q.get('from') : 'index.html';   /* only a sibling page */
+  const TO = q.get('to') || '10.0.3';
+  const STEPS = [['Stopping motadata', 'Closing sessions and services'], ['Waiting for the upgrade', 'The package is being applied'],
+    ['Upgrading', 'The upgrade is running'], ['Starting motadata', 'Opening Motadata on ' + TO]];
+  const st = document.getElementById('st'), pb = document.getElementById('pb');
+  st.items = STEPS.map(([label, description]) => ({ label, description }));
+  let si = 0, pct = 0;
+  const paint = () => { st.active = si; pb.percent = pct; pb.label = STEPS[si][0] + ' · ' + pct + '%';
+    document.getElementById('cap').textContent = STEPS[si][0]; document.getElementById('pct').textContent = pct + '%'; };
+  /* Motadata is back: go to the old link. The source page reads its resume record and carries on with the secondary. */
+  /* opened as a tab by the upgrade (mode=tab): tell that tab the server is back, then close — the browser returns to it.
+     Opened any other way (same-tab hand-off, or no opener): go to the old link in this tab. */
+  const back = () => {
+    if (q.get('mode') === 'tab' && window.opener && !window.opener.closed) {
+      try { window.opener.postMessage({ hupUp: true }, '*'); } catch (e) {}
+      closeTab(); setTimeout(() => goBack(FROM + '#v=health'), 600);   /* if the tab could not close itself */
+    } else goBack(FROM + '#v=health');
+  };
+  const tick = () => { pct = Math.min(100, pct + 9 + Math.round(Math.random() * 8));
+    if (pct >= 100) { if (++si >= STEPS.length) return back(); pct = 0; }
+    paint(); setTimeout(tick, 420); };
+  paint(); setTimeout(tick, 900);
+</script>
+</body>
+</html>

@@ -524,7 +524,7 @@ body.rzing-body{user-select:none}
 #awDrawer.on{transform:translateX(0)}
 .awtabs{display:flex;gap:18px;padding:0 16px;border-bottom:1px solid var(--border);flex:0 0 auto}
 .awtab{padding:11px 2px;font-size:12.6px;font-weight:500;color:var(--text-dim);border-bottom:2px solid transparent;margin-bottom:-1px}
-.awtab.on{color:var(--text);border-bottom-color:var(--teal);font-weight:600}
+.awtab.on{color:var(--tab-on);border-bottom-color:var(--tab-on);font-weight:500}
 .awbody{flex:1;overflow-y:auto;padding:12px 16px;min-height:0}
 .awgrp{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);margin:14px 0 8px}
 .awgrp:first-child{margin-top:2px}
@@ -775,7 +775,9 @@ html[data-theme="light"] .laypgh input{color-scheme:light}
   font-size:12.5px;font-weight:500;color:var(--text-dim);cursor:pointer;
   border-bottom:2px solid transparent;margin-bottom:-1px}
 .laytabs button:hover{color:var(--text)}
-.laytabs button.on{color:var(--text);font-weight:600;border-bottom-color:var(--teal)}
+/* DS active tab (3 Dec 2026): --primary, as the live product and the DS Tabs draw it - not the teal accent. Declared here because --primary is only scoped to the DS blocks on these pages. */
+:root{--tab-on:#e3e8f2}html[data-theme="light"]{--tab-on:#111c2c}
+.laytabs button.on{color:var(--tab-on);font-weight:500;border-bottom-color:var(--tab-on)}
 .laydn{font-size:11.5px;color:var(--text-dim)}
 /* ⚠️ THE SEPARATE “PINNED TO THE SIDEBAR” BLOCK IS GONE (request, 27 Aug 2026). It was a
    second list of the same boards with a second ↑/↓ pair, and the two orders could disagree:
@@ -8768,7 +8770,7 @@ html[data-theme="light"] .cplfi input{color-scheme:light}
 @media(max-width:1240px){.tabs.inhead .tab:not(.on):not(.tplus){display:none}}
 .tab{padding:10px 12px;font-size:12.8px;font-weight:500;color:var(--text-dim);border-bottom:2px solid transparent;margin-bottom:-1px}
 .tab:hover{color:var(--text)}
-.tab.on{color:var(--text);border-bottom-color:var(--teal);font-weight:600}
+.tab.on{color:var(--tab-on);border-bottom-color:var(--tab-on);font-weight:500}
 .verbadge{margin-left:auto;background:var(--chip);border-radius:4px;padding:3px 9px;font-size:11.5px;color:var(--text-dim)}
 .statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
 .stat{background:var(--card);border:1px solid var(--border-soft);border-radius:var(--radius);padding:12px 14px}
@@ -9107,7 +9109,7 @@ html:not([data-theme="light"]) #userPop .up4av::after{box-shadow:0 0 0 2px var(-
 .nhead{padding:11px 14px;font-size:14px;font-weight:600;border-bottom:1px solid var(--border)}
 .ntabs{display:flex;gap:20px;padding:0 14px;border-bottom:1px solid var(--border)}
 .ntab{padding:11px 2px;font-size:12.8px;font-weight:500;color:var(--text-dim);border-bottom:2px solid transparent;margin-bottom:-1px}
-.ntab.on{color:var(--text);border-bottom-color:var(--teal);font-weight:600}
+.ntab.on{color:var(--tab-on);border-bottom-color:var(--tab-on);font-weight:500}
 .nbody{flex:1;overflow:auto;min-height:220px;max-height:440px}
 .nempty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:56px 0;color:var(--text)}
 .nempty .big{font-size:21px;font-weight:500}
@@ -13032,6 +13034,7 @@ body.ntfoff .ntfpos{display:none}   /* notifications off — see NTF_KEY */
 body:not(:has(#view-dashboard.on)) .ntfpos{display:none}   /* the switch belongs to the dashboard */
 
 </style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 <body>
 <!-- ⚠️ THE AI MARK'S GRADIENT, DEFINED ONCE FOR THE WHOLE DOCUMENT (request, 9 Sep 2026: the
@@ -13158,7 +13161,7 @@ body:not(:has(#view-dashboard.on)) .ntfpos{display:none}   /* the switch belongs
            star's inner counter closes up and it reads as a smudge, where the solid one keeps
            its silhouette. Its only difference is a second, inner star subpath; it can be
            swapped in by replacing this `d` if a lighter mark is ever wanted. -->
-    <div class="sitem airail" id="sbAI" data-tip="Ask AI" onclick="aiOpen()"><svg class="ic aisprk" data-aispark viewBox="0 0 48 48"></svg><span class="lbl">Ask AI</span></div>
+    <!-- Ask AI rail row removed 3 Dec 2026 (the panel moved to the Module Work artifact) -->
     <div class="sitem" id="sbSearch" data-tip="Search  ⌘K" onclick="openSearch()"><svg class="ic" viewBox="0 0 48 48" id="sbSearchIc"></svg><span class="lbl">Search<span class="kbd" id="sbKbd">⌘ K</span></span></div>
   </div>
   <nav class="smenu" id="smenu"></nav>
@@ -38468,7 +38471,7 @@ function lxLtPaint(){
 function dsTap(el){ const r = el.getRootNode && el.getRootNode(); if (r && r.host) el = r.host; const t = performance.now(); if (el._dsT && t - el._dsT < 60) return false; el._dsT = t; return true; }
 (function(){
   const at = Element.prototype.attachShadow;
-  const CSS = { 'OBS-WIDGET-CARD':':host(.wdscard) .wkebab{display:none}:host(.wdscard) .wactions{padding-right:48px}',
+  const CSS = { 'OBS-WIDGET-CARD':':host(.wdscard) .wkebab{display:none}:host(.wdscard) .wactions{padding-right:48px;z-index:auto}',
     /* Approval: the grid fills the screen and its pager sits at the foot (the box is sized by apvFit → --apv-h);
        the Approve / Reject notes title in green / red, as the live dialogs do */
     'OBS-TABLE':':host(#apvTable) .box{display:flex;flex-direction:column;height:var(--apv-h,auto);max-height:var(--apv-h,none);overflow:auto}:host(#apvTable) .box > table{flex:0 0 auto}:host(#apvTable) tbody td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0}:host(#apvTable) tbody td .cell-clip{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:host(#apvTable) tbody tr{cursor:pointer}:host(#apvTable) .pager{margin-top:auto;position:sticky;bottom:0;z-index:2;background:var(--page-background-color);flex:0 0 auto}',

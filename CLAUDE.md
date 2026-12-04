@@ -15531,6 +15531,185 @@ user's Chrome; **nothing was sent, renamed or deleted on the instance**.
 - Verified: a 35-check headless probe (34 pass; the 35th matched its own source) and screenshots of every state, dark
   and light.
 
+## Health › Upgrade — cloned from live 10.0.2 (Option 1, 3 Dec 2026)
+
+Request: start improving Health Monitoring › **Upgrade**, copied from the lab's `/health/` (build **10.0.2**) and read
+against the docs (`observeops-docs/Health-Monitoring/health-monitoring-screen`, `motadata-observeops-upgrade/overview`,
+`…/Upgrades 10.0.x/upgrade1002`). `index.html` only; `renderHealthBody`'s Upgrade branch calls `hupMount(b)`, and the
+whole `hup*` block (CSS `#hup-css` + script) sits right after the Approval script. The old stub (`hUpgCheck`) is unreferenced.
+- **Live screen**: Master | Collectors | Agent (`obs-radio as-button`) · Search · Export PDF / CSV; **Agent** adds a Filter
+  toggle (OS · Version · Groups + Filter, `obs-filters` bar) and an **Import Upgrade File** button; ticking agents shows a
+  bulk **Upgrade Now**. Grid (`obs-table.hupt`, selectable on Agent): Agents · Status · Type (linux/windows `logo`) · IP ·
+  Version · Compatibility · Last Action Status · Upgrade State (`button` cell: Up-to-date / Upgrade now / ⚠ Upgrade now
+  when not compatible / Upgrading N%). Master shows its filter row at rest and one row; Collectors is empty, as live.
+- **Docs flow**: import the package → **Run Compatibility Check** → Upgrade Now per row or bulk. Compatibility = version ≥
+  the **10.0.0 baseline** (`HUP_BASE`; target `HUP_TARGET` 10.0.2) — which is exactly why live shows the 8.2.x agents
+  Not Compatible. A row refuses with a toast when not compatible / not running / not reachable / already up to date; bulk
+  upgrades the eligible ones and reports the rest. Header badge now reads 10.0.2.
+- ⚠️ **Inferred** (nothing was uploaded or upgraded on the instance): the dialog after a file is picked (upload progress,
+  then Run Compatibility Check in its footer), the success banner, the in-progress / succeeded labels and timings.
+- ⚠️ Scrubbed: lab IPs → RFC 5737, people's machine names → `ops-*` / `analyst-pc`. Groups are canned.
+- `#hupHost` / `#hupModal` joined the scoped DS token openers (dark + light); `:host(.hupt)` rules in the attachShadow
+  OBS-TABLE hook pin the pager (reads `--apv-h`, set by `hupFit`). Probe (scratch): 32/32, dark + light screenshotted.
+
+**Revised the same day against frames of the recording:** Upgrade All goes STRAIGHT to the confirm (no package gate);
+Confirm shows a green top-right `#hupToast` "Upgrade All — Upgrade of the application servers to 10.0.3 requested"; the
+lines read *Stopping secondary secondary-222, so that it does not take over while the primary upgrades* → *Upgrading
+observer motadata (N%)* (observer row unchanged) → *Upgrading primary motadata* (no %); the Critical strip is up from the
+secondary stop until it is back; a running row's Upgrade State is the live *In progress ... N%* green bar with a sub-line
+(`hupProgPaint` lays it into obs-table's shadow button cell — there is no per-row cell type); the down screen has the
+tiled logo pattern and the steps Stopping motadata → Waiting for the upgrade → Upgrading (*The upgrade is running*) →
+Starting motadata; after it, no status line and Upgrade All is live while the secondary runs (*Upgrade requested at …*).
+Collectors: Compatibility is an `iconValue` cell (⚠ orange / ✓ green), *Upgrade now* is orange text (`hupwarn` variant in
+the OBS-BUTTON hook), a running collector shows the bar and *Manager Upgrade Requested*.
+
+**Master upgrade + Collector upgrade, from a live screen recording (3 Dec 2026, 10.0.2 → 10.0.3).** Master is now the HA
+cluster (primary · secondary-222 · observer, RFC 5737) and its bar carries an **Upload Release Package** square (the same
+`#hupModal`, `HUP.md='master'`: dropzone only, closes itself and sets `HUP.rel`) and **Upgrade All** (primary). Upgrade All →
+`#hupCfm` "Upgrade All Application Servers" (live text) → `hupAllRun`: *Stopping the secondary servers* → observer 5→100% →
+primary (Last action *Manager Upgrade Requested*, In progress · N%) → `#hupDown`, the full-page **Upgrading Motadata** screen
+(Stopping motadata → Waiting for the upgrade → Starting motadata) → back with the version badge on 10.0.3 and `#hupCrit`, the
+**Critical** "Unable to connect with SECONDARY APP" strip, while the secondary upgrades → done line *The application servers
+are upgraded to 10.0.3.* The status line (`#hupLine`) sits under the bar. **Collectors** = four DATASTORE rows; a collector is
+Compatible while it runs the master's version, so after the master upgrade all four read Not Compatible / Upgrade now →
+`#hupCfm` "Collector Upgrade - <name>" → progress → 10.0.3. ⚠️ Inferred: pacing (~30 s vs minutes live), the secondary-stop
+line, *Starting motadata*, *Collector Upgrade Requested*, and Upgrade All asking for a package first. The down screen returns
+to the page instead of a login page. `#hupCfm` joined the scoped DS token openers.
+
+**Upgrade · Option 2 — the guided upgrade (`hu2*`, 3 Dec 2026).** An `obs-radio` **Option 1 | Option 2** sits at the right of
+the Health tab row on the Upgrade tab (`hupOptMount`, `HUP.opt`; review chrome). Option 2 = a hero card (*Upgrade ObserveOps to
+10.0.3*, the package, Current → New, Replace package) · an `obs-steps` **Application servers → Collectors → Agents** (clickable,
+future steps inert, each with a count) · one panel per step: a numbered plan in plain words that ticks itself off (Waiting / In
+progress with a bar / Done), and ONE action — step 1 replaces the confirm modal with an inline **Before you start** warning +
+"I have a VM snapshot or backup" checkbox gating **Start upgrade**; step 2 selects collectors and upgrades them one at a time;
+step 3 shows Ready / Up to date / Can't upgrade yet with the reason per agent. A finished step stays on screen with its result
+and **Next: …** (`HU2.step` is pinned by each run). ⚠️ **SUPERSEDED the same day: ONE run does everything.** The backup checkbox
+gate is gone (**Start upgrade** is always enabled; the warning stays). Step 1's plan is six rows — the four server actions,
+then *Upgrade the collectors* and *Upgrade the agents* — and `hu2Start` chains `hupAllRun(after)` → collectors one at a time
+(`hupColRun(c, next)`) → the ready agents (`hupUpgrade`), tracked by `HU2.phase` (srv · col · ag · done). The panel stays on
+the plan for the whole run and ends on *Upgrade complete* + **View summary**. Steps 2 and 3 remain for reviewing / upgrading
+only some collectors or agents later. ⚠️ It SHARES Option 1's data and engine (`hupAllRun` now tags
+`HUP.ms.stage`, `hupColRun(c, after)`, `hupUpgrade`), and `hupRender` routes to `hu2Paint` when `HUP.opt==='2'`, so the two
+options cannot disagree. The release package now defaults to uploaded (`HUP.rel`). Agents keep the agent package (10.0.2).
+
+**Upgrade, later 3 Dec 2026.** (1) **Option 2 is rebuilt on DS components only** — `obs-page-header` (heading, subtitle,
+a `from → to` `obs-tag`, Replace package), `obs-steps` for the three stages AND (vertical, `size="small"`) for the six
+actions of the run, `obs-banner` for every note, selectable `obs-table`s with the DS `progress` cell for collectors and
+agents, `obs-metric-list` for the agent counts, `obs-key-value` for the summary. Each view builds its elements once (skeleton
+keyed by view + mode) and `hu2Sync` sets props per tick. The hand-built `.hu2-*` CSS stays only because Option 3's popup
+still uses it. (2) **The Upgrade tab opens on Master** (`HUP.view` default `'master'`) — **in Option 3**, which is the final design and the default (`HUP.opt` `'3'`, 3 Dec 2026). (3) Option 3's popup
+opens with **Upgrade enabled** — the package already on the appliance is pre-selected; uploading replaces it.
+⚠️ **DS gap 87:** `obs-table` declares `hide-selection-info` and never reads it — the `.bulkbar` pill draws over the rows;
+worked around in the OBS-TABLE shadow hook (`:host([hide-selection-info]) .bulkbar{display:none}`), page-wide.
+
+**Option 3's Master popup is ONE screen on the DS (3 Dec 2026, later).** Upload and "what will happen" are combined: before
+Upgrade the popup shows the dropzone, an `obs-key-value` package block (Package · Upgrade · Source · Status), an
+`obs-progress` while uploading, the Back up first / Primary `obs-banner`s and a vertical `obs-steps` plan (4 actions, all
+waiting); Upgrade keeps the same notes and plan, the steps go live and one `obs-progress` + caption shows the running step.
+`hu3Sync()` sets props; the skeleton is built once per mode. ⚠️ `obs-progress`'s `label` is aria-only, hence the caption;
+its fill animates `width .5s`, so a headless shot shows it short. The dropzone stays hand-built (the DS has no upload element).
+
+**Simplified the same evening.** Option 3's Master popup is titled *Upgrade to 10.0.3*: a drop area only until there is a
+package, then ONE package row (check · name · Ready / Uploading · `10.0.2 → 10.0.3` `obs-tag` · Replace), ONE *Back up first*
+`obs-banner` (backup + downtime merged), *What happens* + four short `obs-steps`, footer *Takes about 15 minutes*. The
+full-page down screen (`#hupDown`, now in the DS token openers) is title · one line · four `obs-steps` · `obs-progress` + mono
+caption. ⚠️ Option 2 and Option 3 each have a `const items = [ { label: 'Stop the secondary…` list — edit by function, not by text.
+
+**Upload on DS parts + equal popups (3 Dec 2026, later).** The DS has no upload element (gap 88), so the drop area is a
+dashed box holding `obs-icon` + an `obs-button` *Browse files*; a package is a row of `obs-icon` · name · `obs-progress`
+(while uploading) · version `obs-tag` · `obs-tag` Ready (`tag-green`) / N% (`tag-primary`) · `obs-button` Replace (disabled
+while uploading). The running popup keeps the same parts (package row with an *Upgrading* tag, note, *What happens*, plan)
+and its footer carries the progress where the buttons were (`.hu3-ftrun`, min-height 38) — both measure 560×561.
+
+**Option 3's notes are the DS `note` variant (blue), chosen 3 Dec 2026** — Back up first, Upgrade in progress and the
+collectors' One at a time. The heading goes in the slot as `<b class="bnt">`, never `title=`: `obs-banner`'s `title` prop is
+also the HTML title attribute, so the browser pops its own tooltip on hover (DS gap 89).
+
+**Option 3's Master popup has its own Option 1 | Option 2 switch** (`#hu3Pv`, `HU3.pv`, review chrome, 3 Dec 2026) — pinned OUTSIDE the popup at the screen's top-right (`#hu3PvBar`, `position:fixed`), but kept in the modal's light DOM because everything outside a modal dialog is inert; hidden while the upgrade runs. The popup is 560×561 in every state: Option 2
+(default) opens with the package already on the appliance pre-selected; Option 1 opens on the upload-file view (drop area,
+Upgrade disabled until a file is uploaded). `hu3Seed()` decides, `hu3PvSet()` switches and re-seeds. The finished Master line
+("The application servers are upgraded to …") is gone in Options 1 and 3 — `hupLinePaint` hides once `ms.done`.
+
+**Upgrade popup + down screen spacing (3 Dec 2026, "UX rules").** One 8px scale: 16 between groups, 8 inside a group
+(*What happens* → its steps, progress label → bar), 24 above the footer / between the down card's groups, 32 logo → card.
+Boxed rows (package, drop area) use the banner's own inset — 12px · 16px icon · 10px — so icons and text start on the same
+two columns as *Back up first* (measured equal). Progress is label left · % right ABOVE the bar, never a mono caption.
+Popup 560×576 before and during the run (`.hu3-ftrun .hu3-pg` min-height 39 matches the button row).
+
+**Option 3's collector bulk upgrade is removed (4 Dec 2026).** Collectors are not selectable in Option 3 and the bulk button
+never shows there; each row's *Upgrade now* runs the single-collector confirm (`hupColAsk`). `hu3ColBulk` and the collector
+popup mode are kept and unreferenced. Agent bulk (all options) is unchanged.
+
+**Option 3's background is frozen while the popup runs (4 Dec 2026).** `hupBgSnap()` (at `hu3MasterGo` / `hu3ColBulk`)
+stores each master and collector row's version + last action and the header version in `HU3.bg`; while `hupBgFrozen()`
+(`opt 3` + `HU3.st === 'run'`) the table renders from that snapshot with no progress bars, `hupCrit` shows no strip and
+`hupVerBadge` keeps the old version. `hu3Finish` clears it and repaints the real state. The snapshot rides in the
+same-tab resume record (`hu3.bg`). Options 1 and 2 still show live progress.
+
+**The drop area and package row are `obs-banner`s (4 Dec 2026).** ⚠️ The no-package state is now the product's own FILE FIELD (`.hupff`, later 4 Dec 2026, from its "CSV* / Select File / Upload CSV" field): label *Release package\**, a 34px box with the product's `paper-clip` glyph (`observeops-icons`, the DS has none) + *Select file*, and a joined `obs-button.hupjoin variant="neutral-lighter"` *Upload package* (shadow hook squares it and fixes its pale light-theme label, gap 85). The chosen package uses the SAME field (`#hu3PkgRow.hupff`, `.hupff-box.sel`): green `check-circle` + file name + where it came from, *Replace* joined right; uploading swaps the glyph to `upload`, the text to *Uploading… N%*, disables Replace and runs a thin `obs-progress` along the box's bottom edge; the running popup shows it read-only with an *Upgrading* tag. The *banner* rows below are superseded. Drop area was `variant="info"` `icon="upload"`; package =
+`success` `icon="check-circle"`, switched to `note` + `upload` while uploading (`hu3Sync`); the running popup's row is a
+`success` banner too. Text + tags + button are slotted as one `.hupfile-r` flex row (the banner's `.bn-body` is `flex:1`);
+`:host(.hupfile) .bn{align-items:center}` in the OBS-BANNER shadow hook centres the icon. Still no DS upload element (gap 88).
+The favicon is `favicon.svg` (KP on `#ca8a04`, dark golden yellow), linked from all 22 root pages.
+
+**Option 3 finish + background (3 Dec 2026).** No "Upgrading primary motadata" status line behind the popup in Option 3
+(`hupLinePaint` hides when `HUP.opt === '3'`; Option 1 keeps it). When the run ends the popup closes and `hu3Finish` shows
+`hupToast('Upgrade complete', …)` top-right — DS has no toast (gap 76): `obs-icon` + icon-only `obs-button.huptx`
+(`:host(.huptx) .btn{color:inherit}` in the OBS-BUTTON hook) on `--success-button-bg`, auto-dismiss 5s.
+
+**…and it opens in a NEW TAB (3 Dec 2026, later).** `hupDown` first tries `hupOpenTab(url + '&mode=tab')` (`window.open`,
+name `hupUpgrading`); this tab keeps the popup on step 3 and waits. `upgrading.html` in `mode=tab` posts `{hupUp:true}` to
+its opener and `window.close()`s, so the browser returns to the original tab, which runs `hupAfterDown(after)` (a 1s poll on
+`w.closed` also resumes it if the tab is closed by hand). ⚠️ The open happens ~10s after the Upgrade click, so it is NOT a
+user gesture — a popup blocker returns null and the same-tab hand-off below (sessionStorage + `hupNav`) is used instead.
+
+**The primary's downtime is its own page — `upgrading.html` (3 Dec 2026).** Motadata's URL is down while the primary
+upgrades, so `hupDown(after)` saves the run to `sessionStorage['oo-hup-resume']` (`kind` hu3 | hu2 | o1, master rows,
+`HU3.pv/up`, `HU2.step/from`) and navigates to `upgrading.html?from=<this page>&to=<ver>` (through `hupNav`, so a probe can
+stub it). That page (DS stylesheet + `obs-steps` + `obs-progress`, theme from `oo-theme`, not an option — in
+`_sync_variants.js` NOT_OPTIONS) runs Stopping → Waiting → Upgrading → Starting and `location.replace`s back to
+`<from>#v=health` (`goBack`). `hupResume()` (fires 400ms after load) restores the rows, opens Health › Upgrade, reopens the
+Option 3 popup in run mode (or Option 2's plan) on *Upgrade the secondary*, and `hupAfterDown(after)` finishes it — the
+continuation that used to be inline in `hupAllRun`. `hupDownInPage` (the old overlay) is only the no-storage fallback.
+⚠️ `from=` accepts only a sibling `*.html` name. The page's only off-palette colour is the Motadata logo's coral.
+
+**Upgrade · Option 3 (`hu3*`, 3 Dec 2026)** — the user rated Option 2 "not good"; Option 3 keeps Option 1's table and moves
+two flows into ONE centre popup each (`#hu3Md`, an `obs-modal` with `hide-footer` + `esc-closable="false"`):
+· **Master** — one **Upload & Upgrade** button replaces the upload square + Upgrade All. The popup opens on the dropzone; once
+  the package is up, **Upgrade** turns the same popup into the run: a *Back up first* warning and a *Primary* downtime note by
+  default, then the four server actions ticking off (`hupAllRun(after)`). · **Collectors** — rows are selectable; the bulk
+  button reads **Upgrade N collectors** and opens the popup straight into a one-at-a-time run.
+While a run is going the popup cannot be closed: `.hu3lock` hides obs-modal's own ✕ (`:host(.hu3lock) .x` in the OBS-MODAL
+shadow hook), Esc is off, and a stray close re-opens it; it closes itself at the end (`hu3Finish`) with a toast.
+⚠️ **obs-modal has NO `hide-header`** (that is an obs-table prop) — its header + ✕ always render. ⚠️ The full-page down
+screen (`#hupDown`) is now a **`popover="manual"`** shown with `showPopover()`, because the popup sits in the top layer and
+a z-index cannot beat it. The Agent toolbar's Filter + Import pair now sits on the bar's 8px gap (`#hupAgentOnly`).
+
+## Health — the other six tabs cloned from live 10.0.2, and the active-tab colour (Option 1, 3 Dec 2026)
+
+Request: *"in health overview some widget is missing — add as it is in all tab"*. Every Health tab but Upgrade is now
+the `hlx*` block (right after the `hup*` one); `renderHealthBody` routes Upgrade → `hupMount`, the rest → `hlxRender`.
+| tab | live widgets now here |
+|---|---|
+| Health Overview | Deployment Status · Datastore Engine Statistics · Event Engine Statistics · Core Engine Statistics · Monitors (Polling Issue) — each with Search + PDF / CSV |
+| Application | 6 KPI tiles (Active Users · Active Sessions · Threads Live/Peak · Daemon Threads · Query Timeouts · HTTP Errors) · JVM Heap Memory Usage · Heap Survivor Space · Thread States · Thread Count · Garbage Collection (grid) · GC Pause Count · Visualization Query Engine · Visualization Cache & Sessions · HTTP Server Activity · HTTP Server Response Time · Top Threads by CPU Time · Network Connection Summary |
+| Database | 6 KPI tiles (Server · Backups · Parts · File Descriptors · Storage · Inserts) · Query Latency · Query Duration · Process Memory · Query Health · Query Rate · Insert Rate · Insert Success vs Failure · Parts Health · Top Tables by Parts (bar) · Write Amplification · Merges History · Most Time Consuming Query Patterns (View Query → `obs-modal`) · Slow Queries (No data found) |
+| Live Session · Alert · Restore | full-height `obs-table` with the pager at the foot; Alert has the Severity · Policy · Metric filter bar; Restore has Import + column chooser and a confirm-first Restore row action (**inferred**) |
+- Tab row right side (`#hlxTools`, per tab, as live): *Motadata Application* / *Motadata Store* `obs-select`, Download
+  diagnostics · Refresh · Export as image squares, and an `obs-date-time-picker` set to **Today** + the two stamps.
+  ⚠️ `obs-select` is 240px wide whatever the host says (DS 0.1.166) — the host is sized 240 or it paints over its neighbour.
+- Charts are Highcharts via the board's `wHc()` loader, `time.useUTC:false` (live axes are local time; UTC put them 5½h off).
+  ⚠️ The SERIES are seeded shapes that follow each live curve; KPI values, grid rows and counter names are the live screen's.
+- ⚠️ `init()` calls `renderHealthBody()` before the hlx block is parsed — it guards on `typeof hlxRender` and the block
+  ends with its own `renderHealthBody()`.
+- `#healthBody`, `#healthTabs`, `#hlxQMd`, `#hlxRsMd` joined the scoped DS token openers. Scrubbed: lab IPs → RFC 5737, people's
+  hostnames → `ops-*`.
+
+**Active tab colour, every page** (request: *"the active colour is wrong — fix on the overall product"*): the underline tabs
+were the teal accent; the DS Tabs and the live product draw the active tab in `--primary`. A `--tab-on` token
+(`#e3e8f2` dark / `#111c2c` light, declared at `:root` because `--primary` is only scoped to DS blocks on these pages) now
+drives `.tab.on`, `.ntab.on`, `.laytabs button.on`, `.awtab.on` and `.cwtb.on` (text + underline, weight 500) in all 19 pages.
+
 ## Handoff
 Latest session state is in [HANDOFF.md](HANDOFF.md) — read it first.
 
@@ -15633,3 +15812,42 @@ tiles on one board can differ. The edge-＋ menu and "Recently used" still drop 
   by `miraEdTnBind` (never cwTnBind / cwStyle, which drive the editor), and written back to `w.tn` by `miraEdTnApply`. Chart
   widgets keep the simple Chart view + options. The preview re-mounts Highcharts a tick and 600ms later — a mount started by
   the replaced paint could resolve first and leave the SVG fallback (a plain pie with a bottom legend) on screen.
+
+## Ask AI is now "Mira AI" — the widget ✦ opens that panel (Option 1, 3 Dec 2026)
+
+Decision (asked): the `ai*` chat panel keeps its UI and flow and is NAMED Mira AI — rail row `#sbAI`, the Log Explorer button, the
+`A` shortcut label, the panel's aria-label, the widget toolbar / tour names, the AI-summary card placeholders, and a "Mira AI" line
+(`.aiwho`) under the empty-state mark. The widget ✦ (`openWAI`) opens this panel again. Comments still say "Ask AI".
+
+### Superseded the same hour — the widget ✦ opened mira.html
+
+`openWAI(gi,i)` in `index.html` now navigates to `mira.html#/ask=<json {t,b,q,step,html}>` — the widget title, board, the
+question, and `aiWidgetAnswer()`'s step + `waiBodyHTML` body. `_mira/glue.js` (and the inlined copy in `mira.html`) reads that
+hash, files a chat named for the widget, and answers it in Mira's own thread (`reply(q, ans)` — the canned prototype reply when
+no `ans`). ⚠️ The handler is `setTimeout(…,0)`: later blocks in `mira.html` seed chats and call `show('new')` after the glue
+runs. The old Ask AI path in `openWAI` is kept below an early `return`. Other pages' copies of `openWAI` still open Ask AI.
+Also 3 Dec: the board's ⋮ was unclickable — the 13 Nov DS bundle gives `obs-widget-card`'s `.wactions` `z-index:41`; the
+attachShadow hook's `:host(.wdscard) .wactions` now adds `z-index:auto` (DS gap #86).
+
+## "Mira AI summary dashboard" (Option 1, 3 Dec 2026)
+A new PMG dashboard, listed right after Application Performance (`DASH_GROUPS`, `MD_META`). Its board is a DEEP copy of
+`BOARDS['Application Performance']` taken just before `const DASH_GROUPS` — i.e. after every setup block has grouped that board
+and put the dashboard AI Summary on top — so editing one never reaches the other.
+⚠️ **Superseded the same day** ("remove all widget and add new widget"): the board is now FLAT with two widgets from a supplied
+screenshot — **Active Alerts (Availability)**, an obs-table with a DS search field (`ds.search` → `.wdstbw` + `.wdtsrch`, filtered in
+place by a document `input` listener; full rows in `data-all`), and **Availability by Monitor**, a `t:'hm'` Alert-group heat map with
+`counts` and 25 `cells` (5 down, 20 clear). Hosts scrubbed to example.com / analyst-pc-01.
+
+## Ask AI moved OUT of the prototype into the Module Work artifact (3 Dec 2026)
+
+Request: "the Ask AI related all UI and flow move to my artifact view (#m-mira-ai)" — answered (asked): **move fully**.
+- **Artifact**: Mira AI › category *Ask AI* › **Ask AI chat panel** (`k:'askai'` in `module-work.html`'s COMPONENTS), nine states:
+  Empty · Dashboard summary · Widget ✦ summary · Widget build · Clarifier · Create dashboard · In Log Explorer · Full screen ·
+  Chat switcher. Stage file **`askai-stage.html`**, built by `build_askai_stage.py <pre-removal index.html>` (it refuses a page
+  with no `#aiPanel`); spec is the Mira stage's `__MXSPEC = {key:'askai', v, theme}`; per-variant `files{}` like Firewall's.
+- **Prototype (`index.html`)**: removed the rail row `#sbAI`, the Log Explorer `.lxask` button, the `A` KB entry, the widget
+  menu's *AI summary* row + separator, the widget header ✦ (`.wai`) and the selected-widget toolbar's AI button (`.wtbai`).
+  The Log Pattern ✦ (`lxPatAi`) opens the live product's own **AI Pattern Summary drawer** again. The rail row also left
+  `setting.html`, `topology.html`, `topology2.html`, `apm.html`. The whole `ai*` panel code is KEPT and unreferenced.
+- ⚠️ This supersedes "Ask AI is now Mira AI — the widget ✦ opens that panel" from earlier the same day.
+- Not touched: the `ac*` chat (⌘I), the Dashboard AI Summary widget (`aisum`/`mds*`), the Mira AI prompt tile, Log Explorer's AI Query.

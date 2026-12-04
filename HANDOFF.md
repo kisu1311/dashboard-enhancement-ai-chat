@@ -1,3 +1,12 @@
+# Handoff — 2026-12-03 (latest)
+
+## Latest — Health › Upgrade cloned from live 10.0.2
+
+`index.html` › Health › **Upgrade** is now the live screen (Master / Collectors / Agent, filters, import dialog, bulk
+Upgrade Now) with the docs' flow wired: import → Run Compatibility Check → upgrade per row or in bulk. Details and the
+inferred parts: `CLAUDE.md` → *"Health › Upgrade"*. Then all six other Health tabs were cloned from live too (`hlx*`), and the active-tab colour became `--primary` (`--tab-on`)
+across all 19 pages — see `CLAUDE.md` → *"Health — the other six tabs"*. **Not committed.**
+
 # Handoff — 2026-11-16 (latest)
 
 ## Latest — `mira.html`, the live Mira assistant page cloned

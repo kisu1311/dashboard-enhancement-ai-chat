@@ -275,16 +275,16 @@ function think(msg,ms,after){ var head=$('.mira-group-head',msg), ttl=$('.mira-g
   clearTimeout(MX.t); MX.t=setTimeout(function(){ MX.busy=false; if(ttl) ttl.textContent=' Thought it through '; md.forEach(function(m){m.classList.remove('mx-hide')}); if(act) act.classList.remove('mx-hide');
     var s2=$('#mxPane .mira-submit'); if(s2){ s2.classList.remove('is-busy'); var ta=$('#mxPane .mira-composer-input'); s2.disabled=!(ta&&ta.value.trim()); }
     if(after) after(); toBottom(); },ms); }
-function reply(q){ var src=tpl('c1').content, list=$('#mxPane .mira-thread-list'); if(!list) return;
+function reply(q,ans){ var src=tpl('c1').content, list=$('#mxPane .mira-thread-list'); if(!list) return;
   var u=$('.mira-message.is-user',src).cloneNode(true); $('.mira-user-bubble',u).textContent=q; list.appendChild(u);
   var all=$$('.mira-message.is-assistant',src), a=all[all.length-1].cloneNode(true), parts=$('.mira-message-parts',a);
   var grp=$('.mira-activity-group',parts), md=$$('.mira-md',parts).filter(function(m){return !m.closest('.mira-group-fold')})[0];
   var stepSrc=$$('.mira-group-step',src).filter(function(s){return $('.mira-step-reasoning',s)})[0];
   Array.prototype.slice.call(parts.children).forEach(function(c){ if(c!==grp&&c!==md) c.remove(); });
-  if(grp){ var steps=$('.mira-group-steps',grp); if(steps&&stepSrc){ steps.textContent=''; var st=stepSrc.cloneNode(true); var dt=$('.mira-step-detail',st); if(dt) dt.textContent='Answering in the prototype';
-      var rt=$('.mira-reasoning-text',st); if(rt) rt.innerHTML='<p>This page is a prototype of Mira. It is not connected to a model or to the ObserveOps tools, so there is nothing to look up or run for this request.</p>'; steps.appendChild(st); }
+  if(grp){ var steps=$('.mira-group-steps',grp); if(steps&&stepSrc){ steps.textContent=''; var st=stepSrc.cloneNode(true); var dt=$('.mira-step-detail',st); if(dt) dt.textContent=ans?ans.step:'Answering in the prototype';
+      var rt=$('.mira-reasoning-text',st); if(rt) rt.innerHTML=ans?'<p>Read the widget “'+esc(ans.t)+'” on the '+esc(ans.b||'dashboard')+' dashboard and what its numbers say.</p>':'<p>This page is a prototype of Mira. It is not connected to a model or to the ObserveOps tools, so there is nothing to look up or run for this request.</p>'; steps.appendChild(st); }
     var h=$('.mira-group-head',grp); h.setAttribute('aria-expanded','false'); var ch=$('.mira-step-chevron',h); if(ch) ch.classList.remove('is-open'); }
-  if(md) md.innerHTML='<p>I can’t act on that here — this is a prototype of the Mira page, so no model or ObserveOps tool is connected.</p><p>In the product I would look up the monitors, alerts and runbooks involved, show what I found, and ask for your approval before changing anything.</p>';
+  if(md) md.innerHTML=ans?ans.html:'<p>I can’t act on that here — this is a prototype of the Mira page, so no model or ObserveOps tool is connected.</p><p>In the product I would look up the monitors, alerts and runbooks involved, show what I found, and ask for your approval before changing anything.</p>';
   $$('.mira-usage',a).forEach(function(x){x.remove()});
   list.appendChild(a); dress(a); toBottom(); think(a,1500); }
 function send(){ if(MX.play){ MX.play.finish(true); return; }
@@ -931,5 +931,12 @@ window.addEventListener('resize',function(){ if(!window.__mxKeep) closePops(); }
 (function(){ var li=$('.mira-recents-list > li'); if(li){ var t=document.createElement('template'); t.id='mxt-row'; t.innerHTML=li.outerHTML; document.body.appendChild(t); } })();
 railMount();
 dress(document);
-var m=/^#\/c\/(c1|c2|c3)$/.exec(location.hash); show(m?m[1]:'new');   /* opens on New chat by default (request, 16 Nov 2026); #/c/c1|c2|c3 opens a chat */
+var ask=/^#\/ask=(.+)$/.exec(location.hash), m=/^#\/c\/(c1|c2|c3)$/.exec(location.hash);
+/* the dashboard widget's ✦ lands here (3 Dec 2026): #/ask=<json {t,b,q,step,html}> files a chat named for the widget and
+   answers it in Mira's own thread with the widget summary the dashboard built */
+if(ask){ var A=null; try{ A=JSON.parse(decodeURIComponent(ask[1])); }catch(e){}
+  /* deferred: later blocks in mira.html seed chats and call show('new') after this one runs */
+  if(A&&A.q){ show('new'); setTimeout(function(){ show(fileChat(A.t||A.q)); reply(A.q,A); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },0); }
+  else show('new'); }
+else show(m?m[1]:'new');   /* opens on New chat by default (request, 16 Nov 2026); #/c/c1|c2|c3 opens a chat */
 })();

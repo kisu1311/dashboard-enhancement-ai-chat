@@ -279,7 +279,7 @@ function mxSpec(o){ var key=o.key, v=o.v||''; if(/o[23]/.test(v)){ MX.runOpt='2'
      steps sit in a soft panel (no lines between them): each finished step is a check + its icon + its name; a Thought is ONE
      italic line of its own reasoning, cut with an ellipsis, in a row that takes an outline when opened, with the full reasoning
      under it in italic. While the group works, the pill's text shimmers. Variant 'pill'. Icons: MXK_ICO tool / check / chevron-down. */
-  if(v==='pill'||v==='thought'||v==='pillfx'){ document.body.classList.add('mxpl'); if(v==='pillfx') document.body.classList.add('mxpf');   /* Option 9 · Thought only takes Option 10's look too (request, 26 Nov 2026) - it ends with the group open, so its one thought line shows */ var plc=document.createElement('style'); plc.id='mxpl-css'; plc.textContent=
+  if(v==='pill'||v==='thought'||(v==='pillfx'||v==='pillsh')){ document.body.classList.add('mxpl'); if((v==='pillfx'||v==='pillsh')) document.body.classList.add('mxpf'); if(v==='pillsh') document.body.classList.add('mxps');   /* Option 9 · Thought only takes Option 10's look too (request, 26 Nov 2026) - it ends with the group open, so its one thought line shows */ var plc=document.createElement('style'); plc.id='mxpl-css'; plc.textContent=
       'body.mxpl .mira-group-head{width:fit-content;max-width:100%;padding:0;background:none}'+
       'body.mxpl .mira-group-head>.mx-dmtile,body.mxpl .mira-group-head>.mira-group-title,body.mxpl .mira-group-head>.mira-step-chevron{display:none!important}'+
       'body.mxpl .mxpl-pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:6px;background:transparent;color:var(--mira-text-muted);font-size:13px;min-width:0;max-width:100%;transition:background-color .12s,color .12s}'+
@@ -430,7 +430,18 @@ function mxSpec(o){ var key=o.key, v=o.v||''; if(/o[23]/.test(v)){ MX.runOpt='2'
       'body.mxpf .mxpl-glive .mira-group-step:not(.mx-hide){animation:mxplin .28s ease-out both}'+
       'body.mxpf .mxpl-glive .mira-group-step{transition:opacity .2s}body.mxpf .mxpl-glive .mira-group-step:not(.mxpf-cur){opacity:.55}'+
       'body.mxpf .mxpl-glive .mira-group-step.mxpf-cur .mira-step-title{color:var(--mira-text-strong)}'+
-      '@media (prefers-reduced-motion:reduce){body.mxpf .mxpl-glive .mira-group-step:not(.mx-hide){animation:none}body.mxpf .mxpl-glive .mira-group-steps{scroll-behavior:auto}}';
+      '@media (prefers-reduced-motion:reduce){body.mxpf .mxpl-glive .mira-group-step:not(.mx-hide){animation:none}body.mxpf .mxpl-glive .mira-group-steps{scroll-behavior:auto}}'+
+      /* THINKING GROUP OPTION 12 = Option 11 + SHOW / HIDE (request, 3 Dec 2026: "copy Option 11 as Option 12 - the group is
+         show hide"). Variant 'pillsh', body.mxps. While Mira works, the pill keeps its chevron and a click on the pill (or Enter /
+         Space on it) hides the live step panel or shows it again; the work goes on underneath and the pill keeps shimmering and
+         counting. HIDDEN by default (3 Dec 2026). Hiding plays the box out (.mxps-out) first; showing slides it back in. */
+      'body.mxps .mira-activity-group.mxpl-glive>.mira-group-head{cursor:pointer}'+
+      'body.mxps .mira-activity-group.mxpl-glive>.mira-group-head .mxpl-cv{display:inline-grid!important;transform:rotate(180deg)}'+
+      'body.mxps .mira-activity-group.mxpl-glive.mxps-hide>.mira-group-head .mxpl-cv{transform:none}'+
+      'body.mxps .mira-activity-group.mxpl-glive>.mira-group-head:hover .mxpl-pill{background:var(--mira-surface-raised)!important}'+
+      'body.mxpl.mxpf.mxps .mira-activity-group.mxpl-glive.mxpl-glive.mxps-hide>.mira-group-fold{display:none!important}'+
+      'body.mxps .mira-activity-group.mxpl-glive.mxps-out>.mira-group-fold{animation:mxpfout .16s cubic-bezier(.3,0,.8,.15) both!important}'+
+      '@media (prefers-reduced-motion:reduce){body.mxps .mira-activity-group.mxpl-glive>.mira-group-fold{animation:none!important}}';
     document.head.appendChild(plc);
     var plIco=function(n){ return (typeof MXK_ICO!=='undefined'&&MXK_ICO[n])||''; };
     /* JSON tree -> rows: nested keys flattened into one label ("Args intro"), list items numbered from 1, strings unquoted,
@@ -474,7 +485,7 @@ function mxSpec(o){ var key=o.key, v=o.v||''; if(/o[23]/.test(v)){ MX.runOpt='2'
            the shimmering pill shows - the step panel stays shut until it is opened */
         var lab=names.length?names.join(' \u00b7 '):'Thought'; g.classList.toggle('mxpl-glive',live);
         /* Option 11: the newest visible step is the current one, and the fixed panel follows it */
-        if(document.body.classList.contains('mxpf')){ var vis=$$('.mira-group-step:not(.mx-hide)',g), cur=vis[vis.length-1];
+        /* Option 12: the live box starts HIDDEN - only the shimmering pill shows until it is clicked (request, 3 Dec 2026) */ if(live&&document.body.classList.contains('mxps')&&!g.__mxps0){ g.__mxps0=1; g.classList.add('mxps-hide'); h.setAttribute('aria-label','Show steps'); } if(document.body.classList.contains('mxpf')){ var vis=$$('.mira-group-step:not(.mx-hide)',g), cur=vis[vis.length-1];
           /* the step that stops being current plays its details out before it closes */
           vis.forEach(function(x){ var was=x.classList.contains('mxpf-cur'), now=live&&x===cur; if(was&&!now&&live){ x.classList.add('mxpf-leave'); clearTimeout(x.__lv); x.__lv=setTimeout(function(){ x.classList.remove('mxpf-leave'); },220); } x.classList.toggle('mxpf-cur',now); });
           /* number the current step's sub-points: its table rows in pairs, its reasoning's words */
@@ -508,7 +519,7 @@ function mxSpec(o){ var key=o.key, v=o.v||''; if(/o[23]/.test(v)){ MX.runOpt='2'
       if(!g.__t0){ m.textContent=''; return; }
       if(!g.__sum){ var sec=Math.max(1,Math.round((Date.now()-g.__t0)/1000)), n=$$('.mira-group-step',g).length; g.__sum=n+' step'+(n===1?'':'s')+' \u00b7 '+sec+'s'; mxpfSay('Done, '+n+' step'+(n===1?'':'s')+', '+sec+' seconds'); }
       m.textContent=' \u00b7 '+g.__sum; };
-    if(v==='pillfx'){ mxpfSay(''); setInterval(function(){ $$('.mira-activity-group.mxpl-glive').forEach(function(g){ var pp=$('.mxpl-pill',g); if(pp) mxpfMeta(g,pp,true); }); },1000); }
+    if((v==='pillfx'||v==='pillsh')){ mxpfSay(''); setInterval(function(){ $$('.mira-activity-group.mxpl-glive').forEach(function(g){ var pp=$('.mxpl-pill',g); if(pp) mxpfMeta(g,pp,true); }); },1000); }
     /* the label animates as it changes (request, 27 Nov 2026: "the new text shows instantly - add an in and an out animation").
        One span per name: a name ADDED to the end slides up and fades in; when the list is REPLACED (not just extended) the old
        label slides up and fades out first, then the new one comes in. A name entering wears its own muted ink for the 280ms of
@@ -527,9 +538,14 @@ function mxSpec(o){ var key=o.key, v=o.v||''; if(/o[23]/.test(v)){ MX.runOpt='2'
     var mxpfIdx=function(st){ $$('.mxpl-kv',st).forEach(function(dl){ [].slice.call(dl.children).forEach(function(c,i){ c.style.setProperty('--mxpf-j',Math.floor(i/2)); }); });
       $$('.mira-step-row~* .mx-w',st).forEach(function(w,i){ w.style.setProperty('--mxpf-w',Math.min(i,90)); }); };
     var mxpfRM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(v==='pillfx') document.addEventListener('click',function(e){ if(!e.target.closest) return; var h=e.target.closest('.mira-group-head');
+    if((v==='pillfx'||v==='pillsh')) document.addEventListener('click',function(e){ if(!e.target.closest) return; var h=e.target.closest('.mira-group-head');
       if(h&&h.parentElement){ var g=h.parentElement;
         if(h.__pass) return;
+        /* Option 12: a click on the LIVE pill hides / shows its step panel - Mira's own toggle never sees it */
+        if(v==='pillsh'&&g.classList.contains('mxpl-glive')){ e.preventDefault(); e.stopPropagation(); if(g.classList.contains('mxps-out')) return;
+          var hid=g.classList.contains('mxps-hide');
+          if(hid||mxpfRM){ g.classList.toggle('mxps-hide',!hid); h.setAttribute('aria-label',hid?'Hide steps':'Show steps'); return; }
+          g.classList.add('mxps-out'); setTimeout(function(){ g.classList.remove('mxps-out'); g.classList.add('mxps-hide'); h.setAttribute('aria-label','Show steps'); },170); return; }
         /* closing a finished, open group: rows out last-to-first, then the box, then the real click */
         if(h.getAttribute('aria-expanded')==='true'&&!g.classList.contains('mxpl-glive')&&!mxpfRM){ e.preventDefault(); e.stopPropagation(); if(g.classList.contains('mxpf-out')) return;
           var sts=$$('.mira-group-step:not(.mx-hide)',g), n=sts.length, per=Math.min(35,Math.floor(300/Math.max(1,n))); sts.forEach(function(x,i){ x.style.setProperty('--mxpf-r',(n-1-i)*per/35); });
@@ -902,7 +918,7 @@ function mxSpec(o){ var key=o.key, v=o.v||''; if(/o[23]/.test(v)){ MX.runOpt='2'
     var mxpfExit=function(g){ if(P.fast||mxpfRM2) return Promise.resolve(); var sts=$$('.mira-group-step:not(.mx-hide)',g), n=sts.length;
       var per=Math.min(35,Math.floor(300/Math.max(1,n))); sts.forEach(function(x,i){ x.style.setProperty('--mxpf-r',(n-1-i)*per/35); }); var fd=Math.max(0,n-1)*per+140; g.style.setProperty('--mxpf-fd',fd+'ms'); g.classList.add('mxpf-out');
       return P.wait(fd+170); };
-    var PG=P; if(v==='pillfx'){ PG=Object.create(P); PG.wait=function(ms){ if(ms!==1100) return P.wait(ms);
+    var PG=P; if((v==='pillfx'||v==='pillsh')){ PG=Object.create(P); PG.wait=function(ms){ if(ms!==1100) return P.wait(ms);
       return P.wait(80).then(function(){ var cu=document.querySelector('.mxpl-glive .mxpf-cur'), n=(cu&&cu.__mxn)||0, rw=(cu&&cu.__mxr)||0;
         return P.wait(Math.min(12000,Math.max(1600,200+rw*180+n*100+420+1000))).then(function(){ var g=cu&&cu.closest('.mira-activity-group'); if(!g) return;
           var all=$$('.mira-group-step',g); if(all[all.length-1]===cu) return mxpfExit(g); }); }); }; }
@@ -910,7 +926,7 @@ function mxSpec(o){ var key=o.key, v=o.v||''; if(/o[23]/.test(v)){ MX.runOpt='2'
       P.wait(700).then(function(){ var src=R.A2&&$('.mira-activity-group',R.A2); if(!src||P.stopped) return;
         var g2=src.cloneNode(true); g2.classList.add('mxpf-new'); g2.classList.add('mx-hide'); k[0].parentNode.insertBefore(g2,k[0].nextSibling);
         return playGroup(g2,PG).then(function(){ g2.classList.remove('mxpf-out'); }); }); };
-    playGroup(k[0],PG).then(function(){ var hd=$('.mira-group-head',k[0]); if(v==='pillfx'){ mxpfNext(); return; } if(v==='done'||v==='lavd'||/^tg3/.test(v)||v==='pill') return;
+    playGroup(k[0],PG).then(function(){ var hd=$('.mira-group-head',k[0]); if(v==='pillsh'){ k[0].classList.remove('mxpf-out'); return; } /* Option 12: one group only - the repeated next group is removed (request, 3 Dec 2026) */ if(v==='pillfx'){ mxpfNext(); return; } if(v==='done'||v==='lavd'||/^tg3/.test(v)||v==='pill') return;
       hd.setAttribute('aria-expanded','true'); var hc=$('.mira-step-chevron',hd); if(hc) hc.classList.add('is-open');
       /* the head as live words it: two skills read as one clause ("used the runbook-guide and observeops-rca skills"), and the
          failure count follows the title OUTSIDE its ellipsis, so a long summary can never cut "· 1 failed" off */
