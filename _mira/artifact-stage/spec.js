@@ -441,6 +441,43 @@ function mxSpec(o){ var key=o.key, v=o.v||''; if(/o[23]/.test(v)){ MX.runOpt='2'
       'body.mxps .mira-activity-group.mxpl-glive>.mira-group-head:hover .mxpl-pill{background:var(--mira-surface-raised)!important}'+
       'body.mxpl.mxpf.mxps .mira-activity-group.mxpl-glive.mxpl-glive.mxps-hide>.mira-group-fold{display:none!important}'+
       'body.mxps .mira-activity-group.mxpl-glive.mxps-out>.mira-group-fold{animation:mxpfout .16s cubic-bezier(.3,0,.8,.15) both!important}'+
+      /* ALIGNMENT PASS (request, 4 Dec 2026: "the UI is not aligned - fix the alignment"). Measured, not eyeballed:
+         - the box had 1px of side padding, so an opened row's fill and focus ring ran into the box's border -> 4px all round,
+           the row's own left padding drops 8 -> 5 so its check still sits on the pill icon's x (1 border + 4 + 5 = the pill's 10)
+         - a Thought row has no check, so its icon sat in the CHECK column and its text in the ICON column -> it is indented by
+           one check slot (14px + 8px gap), so every row's icon and text share one column
+         - an opened step's Request / Response box started at the icon column and touched the box's right border; a Thought's
+           reasoning started at the icon column -> both start on the TEXT column (49px) and keep 4px clear of the right edge
+         - rows were 34 / 35 / 36px tall (mono, plain and italic text lines differ) -> one 20px line, so every row is 34px */
+      'body.mxps .mira-activity-group>.mira-group-fold{padding:4px}'+
+      'body.mxps .mira-step-row{padding:6px 8px 6px 5px;min-height:34px}'+
+      'body.mxps .mira-step-row>:is(.mira-step-title,.mira-step-detail){line-height:20px}'+
+      'body.mxps .mxpl-th .mira-step-row{padding-left:27px}'+
+      'body.mxps .mxpl-th .mira-step-reasoning{padding:4px 12px 8px 49px}'+
+      'body.mxps .mira-tool-body.mxpl-tb{margin:4px 0 8px 49px}'+
+      'body.mxps .mira-step-row:focus-visible{outline-offset:-2px}'+
+      /* - while it works the list scrolls itself to the newest step, and the row leaving the top was cut in half against the
+           box's border -> once the list has scrolled, its top 14px fade out (a scroll-driven mask: 0px until it scrolls, so an
+           unscrolled list and a browser without scroll timelines look exactly as before) */
+      '@property --mxps-ft{syntax:"<length>";inherits:false;initial-value:0px}'+
+      '@keyframes mxpsft{from{--mxps-ft:0px}to{--mxps-ft:14px}}'+
+      'body.mxps .mxpl-glive .mira-group-steps{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--mxps-ft));mask-image:linear-gradient(to bottom,transparent 0,#000 var(--mxps-ft));animation:mxpsft linear both;animation-timeline:scroll(self);animation-range:0 24px}'+
+      /* THE PILL SAYS WHAT MIRA IS DOING NOW (request, 4 Dec 2026): while it works the label is the CURRENT step - Thinking,
+         Reading runbook-guide, Question card, Runbook - not the growing list of names; each change plays the old label OUT
+         (rise + blur) and the new one IN word by word. When the work ends the summary (names · N steps · Ns) comes in the same
+         way, word by word, with the step count and time last. A word entering wears muted ink while it moves - the shimmer is a
+         background-clip:text on the label and cannot paint a child that is being transformed - then joins the shimmer. */
+      '@keyframes mxpswi{from{opacity:0;filter:blur(3px);transform:translateY(6px)}to{opacity:1;filter:none;transform:none}}'+
+      '@keyframes mxpswo{from{opacity:1;filter:none;transform:none}to{opacity:0;filter:blur(3px);transform:translateY(-6px)}}'+
+      'body.mxps .mxps-w{display:inline-block;white-space:pre}'+
+      'body.mxps .mxps-w.mxps-in{color:var(--mira-text-muted);-webkit-text-fill-color:var(--mira-text-muted);animation:mxpswi .34s cubic-bezier(.05,.7,.1,1) both;animation-delay:calc(var(--mxps-i,0) * 55ms)}'+
+      'body.mxps .mxps-fin .mxps-w.mxps-in{-webkit-text-fill-color:var(--mira-text-strong);color:var(--mira-text-strong)}'+
+      'body.mxps .mxpl-l.mxps-out{animation:mxpswo .18s cubic-bezier(.3,0,.8,.15) both}'+
+      'body.mxps .mxpf-meta.mxps-in{display:inline-block;animation:mxpswi .34s cubic-bezier(.05,.7,.1,1) both;animation-delay:var(--mxps-md,0ms)}'+
+      'body.mxps .mxpl-l{transition:none}'+
+      /* the finished count waits for its turn: hidden while the last live label plays out */
+      'body.mxps .mxpl-l.mxps-tofin~.mxpf-meta{opacity:0}'+
+      '@media (prefers-reduced-motion:reduce){body.mxps .mxps-w.mxps-in,body.mxps .mxpl-l.mxps-out,body.mxps .mxpf-meta.mxps-in{animation:none}}'+
       '@media (prefers-reduced-motion:reduce){body.mxps .mira-activity-group.mxpl-glive>.mira-group-fold{animation:none!important}}';
     document.head.appendChild(plc);
     var plIco=function(n){ return (typeof MXK_ICO!=='undefined'&&MXK_ICO[n])||''; };
@@ -507,7 +544,7 @@ function mxSpec(o){ var key=o.key, v=o.v||''; if(/o[23]/.test(v)){ MX.runOpt='2'
         var tsv=$('.mxpl-th .mira-step-icon svg',g), tic=tsv?tsv.outerHTML:plIco('brain');
         var p=$('.mxpl-pill',h); if(!p){ p=document.createElement('span'); p.className='mxpl-pill'; p.innerHTML='<span class="mxpl-ic" aria-hidden="true"></span><span class="mxpl-l"></span><span class="mxpl-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span><span class="mxpl-cv" aria-hidden="true">'+plIco('chevron-down')+'</span>'; h.appendChild(p); }
         var pic=$('.mxpl-ic',p); if(pic.__s!==tic){ pic.__s=tic; pic.innerHTML=tic; }
-        var l=$('.mxpl-l',p); plLabel(l, names.length ? names : ['Thought']); p.classList.toggle('mxpl-live',live);
+        var l=$('.mxpl-l',p); if(document.body.classList.contains('mxps')) mxpsLabel(l, live ? mxpsNow(g) : (names.length ? names.join(' · ') : 'Thought'), !live, p); else plLabel(l, names.length ? names : ['Thought']); p.classList.toggle('mxpl-live',live);
         if(document.body.classList.contains('mxpf')) mxpfMeta(g,p,live); }); };
     /* Option 11 (UX pass, 30 Nov 2026): while a group works its pill counts up (" \u00b7 12s"); finished, it reads " \u00b7 5 steps \u00b7 22s"
        (ChatGPT "Thought for 5s", Perplexity "Completed N steps"). A polite status region tells screen readers "Mira is working"
@@ -524,6 +561,21 @@ function mxSpec(o){ var key=o.key, v=o.v||''; if(/o[23]/.test(v)){ MX.runOpt='2'
        One span per name: a name ADDED to the end slides up and fades in; when the list is REPLACED (not just extended) the old
        label slides up and fades out first, then the new one comes in. A name entering wears its own muted ink for the 280ms of
        its entrance (the shimmer's background-clip:text cannot fade a child), then joins the shimmer. */
+    /* Option 12 (4 Dec 2026): what Mira is doing now = the newest visible step, in words */
+    function mxpsNow(g){ var vis=$$('.mira-group-step:not(.mx-hide)',g), s=vis[vis.length-1]; if(!s) return 'Thinking';
+      var r=$('.mira-step-row',s); if(!r) return 'Thinking';
+      if(r.classList.contains('is-static')){ var m=/Reading the\s+(.+?)\s+skill/.exec(r.textContent.replace(/\s+/g,' ')); return m?'Reading '+m[1]:'Reading'; }
+      var t=$('.mira-step-title',r), tt=t?t.textContent.trim():''; return (!tt||tt==='Thought')?'Thinking':tt; }
+    /* Option 12: the label changes as a whole - the old one plays out, the new one comes in word by word; the finished summary
+       comes in the same way, and the "· N steps · Ns" after it follows the last word */
+    function mxpsLabel(l, text, fin, p){ var key=(fin?'F':'L')+text; if(l.__k===key) return; var first=!l.__k; l.__k=key;
+      var words=text.split(/(\s+)/).filter(function(x){ return x.length; }), n=0;
+      var html=words.map(function(w){ if(/^\s+$/.test(w)) return w; return '<span class="mxps-w mxps-in" style="--mxps-i:'+(n++)+'">'+w.replace(/[&<>]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; })+'</span>'; }).join('');
+      var put=function(){ l.classList.remove('mxps-out'); l.classList.remove('mxps-tofin'); l.classList.toggle('mxps-fin',fin); l.innerHTML=html;
+        var meta=p&&$('.mxpf-meta',p); if(meta&&fin){ meta.style.setProperty('--mxps-md',(n*55+60)+'ms'); meta.classList.remove('mxps-in'); void meta.offsetWidth; meta.classList.add('mxps-in'); }
+        clearTimeout(l.__ts); l.__ts=setTimeout(function(){ $$('.mxps-in',l).forEach(function(e){ e.classList.remove('mxps-in'); }); l.classList.remove('mxps-fin'); },n*55+400); };
+      clearTimeout(l.__to); if(first){ put(); return; }
+      l.classList.toggle('mxps-tofin',fin); l.classList.add('mxps-out'); l.__to=setTimeout(put,180); }
     function plLabel(l, list){ var old=l.__n||[], key=list.join('\u0001'); if(l.__k===key) return; l.__k=key;
       var ext=old.length&&list.length>old.length&&old.every(function(x,i){ return list[i]===x; });
       var span=function(x,i,anim){ return (i?'<span class="mxpl-sep'+(anim?' mxpl-in':'')+'"> \u00b7 </span>':'')+'<span class="mxpl-nm'+(anim?' mxpl-in':'')+'">'+x.replace(/[&<>]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; })+'</span>'; };

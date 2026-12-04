@@ -151,10 +151,37 @@ function show(id){
   var chat=$('.mira-chat'); if(chat) chat.classList.toggle('is-talking',id!=='new');
   var ttl=$('.mira-crumb.is-current',node); document.title=(ttl&&id!=='new'?ttl.textContent.trim()+' · ':'')+'Mira';
   if(id==='new'){ var d=$('.mira-home-date',node); if(d) d.textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}); }
+  if(id==='new') greetPaint(node);
   hdPaint(node,id);
   effPaint(); toBottom();
   var ta=$('.mira-composer-input',node); if(ta){ try{ta.focus({preventScroll:true})}catch(e){} }
 }
+/* The greeting is the "Non-IT users — managers, business teams" voice of the Greeting canvas's time-of-day table (request,
+   4 Dec 2026): picked by the user's own clock, one highlighted word. The canvas's own rules apply: a username like "admin"
+   is never shown as a name (its "No first name" row), so the line drops the name and highlights a word instead. */
+var GREET=[ // [test, with a name, without a name, sub line] - the canvas's Non-IT column, revised 4 Dec 2026
+  [function(d){return d.getDay()===0||d.getDay()===6},'Hi {n}. Is everything OK?','Hi. Is everything <b>OK</b>?','Mira checks it all at once.'],
+  [function(d){var h=d.getHours();return h>=5&&h<12},'Morning, {n}. All good today?','Morning. All <b>good</b> today?','Try “Is anything down?”'],
+  [function(d){var h=d.getHours();return h>=12&&h<17},'Hi {n}. What should we check?','Hi. What should we <b>check</b>?','Try “Why is the site slow?”'],
+  [function(d){var h=d.getHours();return h>=17&&h<21},'Evening, {n}. Want today’s recap?','Evening. Want today’s <b>recap</b>?','What broke, what’s fixed.'],
+  [function(){return true},'Still here, {n}? Ask anything.','Still here? Ask <b>anything</b>.','Mira tells you if it can wait.']];
+var GREET_USERS=/^(admin|administrator|root|user|guest|operator)$/i;
+function greetPaint(node){ var t=$('.mira-home-title',node); if(!t) return;
+  var nm=t.getAttribute('data-mx-name'); if(nm==null){ var s=$('.mira-home-name',t); nm=s?s.textContent.trim():''; t.setAttribute('data-mx-name',nm); }
+  var first=GREET_USERS.test(nm)?'':nm.split(/\s+/)[0], d=new Date(), g=GREET.filter(function(x){return x[0](d)})[0];
+  var esc=function(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  t.innerHTML=first?esc(g[1]).replace('{n}','<span class="mira-home-name" data-v-0a3a0774="">'+esc(first)+'</span>'):g[2].replace(/<b>(.*?)<\/b>/,'<span class="mira-home-name" data-v-0a3a0774="">$1</span>');
+  var sub=$('.mx-greet-sub',node); if(!sub){ sub=document.createElement('p'); sub.className='mx-greet-sub'; t.parentNode.insertBefore(sub,t.nextSibling); }
+  sub.textContent=g[3]; greetFit(node); setTimeout(function(){greetFit(node)},60); setTimeout(function(){greetFit(node)},400);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){greetFit(node)}); }
+/* one line, no wider than the text box (request, 4 Dec 2026): the size steps down from the design's own until the line fits
+   the composer's width. Re-run on resize. */
+function greetFit(node){ node=node||$('#mxPane'); var t=node&&$('.mira-home-title',node), box=node&&$('.mira-composer-frame',node); if(!t||!box) return;
+  t.style.fontSize=''; var w=box.getBoundingClientRect().width; if(!w) return;
+  var fs=parseFloat(getComputedStyle(t).fontSize); t.style.whiteSpace='nowrap';
+  var rg=document.createRange(); rg.selectNodeContents(t); var tw=function(){ return rg.getBoundingClientRect().width; };
+  for(var k=0;k<60&&tw()>w&&fs>14;k++){ fs-=1; t.style.fontSize=fs+'px'; } }
+window.addEventListener('resize',function(){ if(MX.cur==='new') greetFit(); });
 function toggle(btn){ var o=btn.getAttribute('aria-expanded')==='true'; btn.setAttribute('aria-expanded',o?'false':'true');
   var ch=btn.querySelector('.mira-step-chevron'); if(ch) ch.classList.toggle('is-open',!o);
   if(!o&&btn.classList.contains('mira-group-head')) refade(btn.closest('.mira-activity-group'));
@@ -215,6 +242,11 @@ function rowMenu(btn,id){ var same=MX.pop&&MX.popFor===btn; closePops(); if(same
 function effMenu(btn){ var same=MX.pop&&MX.popFor===btn; closePops(); if(same) return;
   var m=first('effort'); m.removeAttribute('style'); m.classList.add('mx-pop');
   var chk=$('.mira-effort-check',m);
+  /* each level wears the pill's signal-bars icon, lit to its own level (request, 4 Dec 2026). Five bars, not the pill's three:
+     High, XHigh and Max all light three of three, so three bars could not tell them apart here. */
+  $$('.mira-effort-option',m).forEach(function(o){ if(!o.querySelector('.mx-effb')){ var lv=['Low','Medium','High','XHigh','Max'].indexOf(o.textContent.trim())+1;
+      var ic=document.createElement('span'); ic.className='mx-effb'; ic.setAttribute('aria-hidden','true');
+      ic.innerHTML=[4,6,8,10,12].map(function(h,i){ return '<i class="'+(i<lv?'on':'')+'" style="height:'+h+'px"></i>'; }).join(''); o.insertBefore(ic,o.firstChild); } });
   $$('.mira-effort-option',m).forEach(function(o){ var on=o.textContent.trim()===MX.eff; o.classList.toggle('is-current',on); o.parentElement.classList.toggle('ant-dropdown-menu-item-selected',on); if(on&&chk) o.appendChild(chk); });
   document.body.appendChild(m); var r=btn.getBoundingClientRect();
   m.style.left=Math.max(8,r.right-m.offsetWidth)+'px'; m.style.top=Math.max(8,r.top-m.offsetHeight-4)+'px'; MX.pop=m; MX.popFor=btn; }
@@ -222,6 +254,22 @@ function effPaint(){ $$('#mxPane .mira-effort-pill').forEach(function(p){
     p.setAttribute('aria-label','Reasoning depth: '+MX.eff); p.title='Reasoning depth — '+MX.eff;
     $$('.mira-effort-bars span',p).forEach(function(b,i){ b.classList.toggle('is-on',i<EFF[MX.eff]); });
     for(var n=p.firstChild;n;n=n.nextSibling){ if(n.nodeType===3&&n.nodeValue.trim()){ n.nodeValue=' '+MX.eff+' '; break; } } }); }
+/* The + opens "Mira can search" (request, 4 Dec 2026, from the canvas's Sources chip): each source with an on/off switch, the
+   count of what is on, and Manage sources → Settings › Mira AI › My Connectors. It replaced the "Add context: coming soon" tip. */
+var SRC=[['agno','agno','a',1],['github','GitHub','G',1],['notion','Notion','N',0],['serviceops','ServiceOps','S',0]];
+function srcOn(){ return SRC.filter(function(s){return s[3]}).length; }
+function srcHTML(){ return '<div class="mx-srch"><span>Mira can search</span><b>'+srcOn()+' of '+SRC.length+' on</b></div>'+
+  SRC.map(function(s,i){ return '<button type="button" class="mx-srcr" role="switch" aria-checked="'+(s[3]?'true':'false')+'" data-mx-src="'+i+'">'+
+    '<span class="mx-srci mx-srci-'+s[0]+'" aria-hidden="true">'+s[2]+'</span><span class="mx-srcn">'+s[1]+'</span><obs-switch checked-text="ON" unchecked-text="OFF" aria-hidden="true" tabindex="-1"'+(s[3]?' checked':'')+'></obs-switch></button>'; }).join('')+
+  '<button type="button" class="mx-srcm" data-mx-go="setting.html?from=mira.html#st=Mira AI|My Connectors">Manage sources<span aria-hidden="true">→</span></button>'; }
+/* obs-switch with checked/unchecked text sizes to its label (ON 55px, OFF 59px), so the column jumped on every toggle (4 Dec 2026,
+   DS gap 91). One fixed width, adopted into each switch's shadow root. */
+var SW_SH=null; try{ SW_SH=new CSSStyleSheet(); SW_SH.replaceSync('.sw.labelled{width:60px;min-width:60px;box-sizing:border-box}'); }catch(e){}
+function swFix(root){ if(!SW_SH||!root) return; root.querySelectorAll('obs-switch').forEach(function(x){ var r=x.shadowRoot; if(r&&r.adoptedStyleSheets.indexOf(SW_SH)<0) r.adoptedStyleSheets=r.adoptedStyleSheets.concat([SW_SH]); }); }
+function srcMenu(btn){ var same=MX.pop&&MX.popFor===btn; closePops(); tipHide(); if(same) return;
+  var m=document.createElement('div'); m.className='mx-pop mx-src'; m.setAttribute('role','dialog'); m.setAttribute('aria-label','Sources Mira can search'); m.innerHTML=srcHTML();
+  document.body.appendChild(m); var r=btn.getBoundingClientRect();
+  swFix(m); [0,50,150,400].forEach(function(ms){ setTimeout(function(){ swFix(m); m.style.top=Math.max(8,r.top-m.offsetHeight-6)+'px'; },ms); }); m.style.left=Math.max(8,r.left)+'px'; m.style.top=Math.max(8,r.top-m.offsetHeight-6)+'px'; MX.pop=m; MX.popFor=btn; btn.setAttribute('aria-expanded','true'); }
 function tipShow(wrap){ var t=tpl('tip'); if(!t||!t.content.firstElementChild||MX.tip) return; var el=first('tip'); el.removeAttribute('style'); el.classList.add('mx-tip'); document.body.appendChild(el);
   var r=wrap.getBoundingClientRect(); el.style.left=Math.max(8,r.left+r.width/2-el.offsetWidth/2)+'px'; el.style.top=(r.top-el.offsetHeight-6)+'px'; MX.tip=el; }
 function tipHide(){ if(MX.tip){ MX.tip.remove(); MX.tip=null; } }
@@ -893,6 +941,13 @@ document.addEventListener('click',function(e){
   if((b=t.closest('.mira-chat-menu-button'))){ headMenu(b); return; }
   if((b=t.closest('.mira-recent-menu button'))){ e.preventDefault(); rowMenu(b,b.closest('li').querySelector('a').getAttribute('data-mx-chat')); return; }
   if((b=t.closest('.mira-effort-pill'))){ effMenu(b); return; }
+  if((b=t.closest('.mx-src [data-mx-src]'))){ var si=+b.getAttribute('data-mx-src'); SRC[si][3]=SRC[si][3]?0:1;
+    /* update in place - re-rendering rebuilt every obs-switch and the menu blinked (4 Dec 2026) */
+    b.setAttribute('aria-checked',SRC[si][3]?'true':'false'); var sw=b.querySelector('obs-switch'); if(sw){ sw.checked=!!SRC[si][3]; if(SRC[si][3]) sw.setAttribute('checked',''); else sw.removeAttribute('checked'); }
+    swFix(MX.pop);
+    var cnt=MX.pop.querySelector('.mx-srch b'); if(cnt) cnt.textContent=srcOn()+' of '+SRC.length+' on'; return; }
+  if(t.closest('.mx-src')&&!t.closest('[data-mx-go]')) return;
+  if((b=t.closest('.mira-composer-add'))){ srcMenu(b); return; }
   closePops();
   if((b=t.closest('.mira-side-row.is-chat'))){ e.preventDefault(); show(b.getAttribute('data-mx-chat')); return; }
   if(t.closest('[data-testid="mira-new-chat"], .mira-brand')){ show('new'); return; }
@@ -924,7 +979,7 @@ document.addEventListener('keydown',function(e){ var t=e.target, mod=e.metaKey||
   if(mod&&(e.key==='k'||e.key==='K')){ e.preventDefault(); searchTog(true); return; }
   if(e.key==='Escape'){ if(MX.pop||$('.mira-chat-menu-list')){ closePops(); return; } if($('.mira-sidebar-search')){ searchTog(false); return; } if($('.mira-pane.is-preview')) closeCode(); } });
 document.addEventListener('scroll',function(e){ if(e.target.classList&&e.target.classList.contains('mira-thread-scroll')){ scrollBtn(); var th=e.target.parentElement; if(th) th.classList.toggle('mx-topfade',e.target.scrollTop>4); } },true);
-document.addEventListener('mouseover',function(e){ var w=e.target.closest&&e.target.closest('.mira-composer-add-wrap'); if(w) tipShow(w); else tipHide(); });
+/* the + no longer says "coming soon" - it opens the sources menu (4 Dec 2026); tipShow is kept, unreferenced */
 window.addEventListener('resize',function(){ if(!window.__mxKeep) closePops(); });
 
 /* the row template for a chat started here = the first seeded row */
@@ -939,4 +994,6 @@ if(ask){ var A=null; try{ A=JSON.parse(decodeURIComponent(ask[1])); }catch(e){}
   if(A&&A.q){ show('new'); setTimeout(function(){ show(fileChat(A.t||A.q)); reply(A.q,A); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },0); }
   else show('new'); }
 else show(m?m[1]:'new');   /* opens on New chat by default (request, 16 Nov 2026); #/c/c1|c2|c3 opens a chat */
+/* ?side=closed - opened from the chat panel's Full screen button: the chat list starts collapsed (4 Dec 2026) */
+if(/[?&]side=closed\b/.test(location.search)) setTimeout(function(){ var asd=$('aside.mira-sidebar'); if(asd&&!asd.classList.contains('is-collapsed')){ sideTog(); try{ hdPaint($('#mxPane').firstElementChild,MX.cur); }catch(e){} } },120);   /* deferred: later startup blocks redraw the sidebar */
 })();

@@ -4383,12 +4383,12 @@ html[data-theme="light"] .aibtn{color:#6d28d9}
    ⚠️ ONE token: this is the sidebar column's width AND the floating card's width AND the
    padding `.shell` gives up. Drag the left grip to change it (writes `--ai-w` inline on
    <html>, which beats these queries); double-click the grip to come back here. */
-:root{--ai-w:420px}
-@media (max-width:1679px){ :root{--ai-w:408px} }
-@media (max-width:1536px){ :root{--ai-w:396px} }
-@media (max-width:1440px){ :root{--ai-w:384px} }
-@media (max-width:1366px){ :root{--ai-w:366px} }
-@media (max-width:1300px){ :root{--ai-w:348px} }
+:root{--ai-w:480px}   /* 420 -> 480 (request, 4 Dec 2026: answers wrapped too tightly) */
+@media (max-width:1679px){ :root{--ai-w:464px} }
+@media (max-width:1536px){ :root{--ai-w:452px} }
+@media (max-width:1440px){ :root{--ai-w:440px} }
+@media (max-width:1366px){ :root{--ai-w:420px} }
+@media (max-width:1300px){ :root{--ai-w:400px} }
 /* ══ ICON WEIGHT IN THIS PANEL — ONE NUMBER, DERIVED (request, 20 Aug 2026) ═════════════
    Reported as "all icons are very bad quality and not proper size and alignment". Measured
    before touching anything: 33 `stroke-width` declarations across the .ai* block ranging
@@ -13163,6 +13163,8 @@ body:not(:has(#view-dashboard.on)) .ntfpos{display:none}   /* the switch belongs
            swapped in by replacing this `d` if a lighter mark is ever wanted. -->
     <!-- Ask AI rail row removed 3 Dec 2026 (the panel moved to the Module Work artifact) -->
     <div class="sitem" id="sbSearch" data-tip="Search  ⌘K" onclick="openSearch()"><svg class="ic" viewBox="0 0 48 48" id="sbSearchIc"></svg><span class="lbl">Search<span class="kbd" id="sbKbd">⌘ K</span></span></div>
+    <!-- Mira — the live assistant page cloned from build 10.0.1 (`mira.html`, 16 Nov 2026) -->
+    <div class="sitem" id="sbMira" data-tip="Mira" onclick="location.href='mira.html'"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="sbmirag" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(45.7817 23.9609) rotate(-165.676) scale(43.3694 27.715)"><stop stop-color="rgb(76, 177, 254)"/><stop offset="0.547969" stop-color="rgb(115, 30, 251)"/><stop offset="0.907125" stop-color="rgb(249, 17, 227)"/></radialGradient></defs><path style="fill:url(#sbmirag)" d="M23.9609 0C24.463 0 24.9009 0.343385 25.0235 0.830769C25.3981 2.32146 25.8918 3.77968 26.4997 5.19138C28.0889 8.88369 30.2695 12.1152 33.038 14.8837C35.808 17.6529 39.0388 19.8336 42.7303 21.4228C44.1424 22.0305 45.6008 22.5241 47.0917 22.899C47.5791 23.0215 47.9217 23.4587 47.9217 23.9609C47.9217 24.463 47.5791 24.9009 47.091 25.0235C45.6003 25.3981 44.142 25.8918 42.7303 26.4997C39.038 28.0889 35.8073 30.2695 33.038 33.038C30.2695 35.808 28.0889 39.0388 26.4997 42.7303C25.8917 44.1423 25.3978 45.6008 25.0228 47.0917C24.9634 47.3285 24.8267 47.5388 24.6344 47.6891C24.442 47.8395 24.205 47.9213 23.9609 47.9217C23.4587 47.9217 23.0215 47.5791 22.899 47.091C22.5241 45.6003 22.0302 44.142 21.422 42.7303C19.8336 39.038 17.6537 35.8073 14.8837 33.038C12.1145 30.2695 8.88369 28.0889 5.19138 26.4997C3.77962 25.8917 2.32142 25.3978 0.830769 25.0228C0.593936 24.9636 0.383619 24.8271 0.233136 24.6349C0.0826532 24.4426 0.000608909 24.2057 0 23.9616C0 23.4594 0.343385 23.0223 0.830769 22.8997C2.32148 22.5248 3.7797 22.0309 5.19138 21.4228C8.88369 19.8343 12.1152 17.6537 14.8837 14.8844C17.6529 12.1159 19.8336 8.88443 21.4228 5.19212C22.0305 3.78034 22.5241 2.32213 22.899 0.831508C22.958 0.594415 23.0946 0.38384 23.287 0.233201C23.4793 0.082561 23.7165 0.000485916 23.9609 0Z"/></svg><span class="lbl">Mira</span></div>
   </div>
   <nav class="smenu" id="smenu"></nav>
   <!-- ⚠️ `.sutil` IS GONE — Approval / Health / Notifications MOVED into the footer's 3-up row
@@ -38934,5 +38936,43 @@ apvRender();
 })();
 </script>
 <script src="_ds/colresize.js"></script><script src="_ds/card-hover.js"></script>   <!-- adjustable column widths, every table (5 Nov 2026) -->
+<!-- ✦ Mira in every module's first header, right end (request, 4 Dec 2026) — opens the Mira AI chat panel (aiOpen). One
+     block, copied into index / setting / apm / topology / topology2: it finds each view's first header and appends the
+     button once. DS: obs-button + obs-ai-mark; the brand-ramp border is the rail tile's own, adopted into its shadow root below. -->
+<style id="mhd-css">
+.mhd{flex:0 0 auto;margin-left:auto}
+.mnhd .mhd{margin-right:8px}
+.pagehead.lhd .mhd{margin-left:8px}   /* beside the ⋮ square: the squares' own 8px gap */
+.mnhd > .mntabs{min-width:0}
+.mhd obs-ai-mark{margin-right:0;display:inline-flex}
+</style>
+<script>
+(function(){
+  const SEL = '.view > .pagehead, .view > .mnhd, .view > .cplhd, .view > .apxhd, #lxMod > .lxhead';
+  function make(){
+    const b = document.createElement('obs-button');
+    b.className = 'mhd'; b.setAttribute('variant', 'default'); b.setAttribute('aria-label', 'Open Mira AI');
+    b.setAttribute('data-tip', 'Mira AI — ask, build and act');
+    b.innerHTML = '<obs-ai-mark size="16" aria-hidden="true"></obs-ai-mark>Mira';
+    let t = 0; b.addEventListener('click', e => { e.stopPropagation(); if (Date.now() - t < 300) return; t = Date.now(); if (typeof aiOpen === 'function') aiOpen(); });
+    return b;
+  }
+  /* the brand-ramp border (the rail tile's own) lives inside the button's shadow root — adopted directly, so this block
+     needs no page-level hook */
+  /* Soft tint (request, 4 Dec 2026, with a supplied "A · Soft tint" option as the reference): 32px tall, 8px radius, a soft
+     violet fill and a softer violet border, a deeper tint on hover. The gradient star and the ink are unchanged. */
+  const AI = 'var(--ai,#8b5cf6)', INK = 'var(--lh-btn-ink,var(--page-text-color,var(--text)))';
+  const CSS = '.btn{box-sizing:border-box;height:32px;min-height:32px;padding:0 12px;gap:6px;border-radius:8px;font-weight:500;'
+    + 'border:1px solid color-mix(in srgb,' + AI + ' 32%,transparent);background:color-mix(in srgb,' + AI + ' 10%,transparent);color:' + INK + '}'
+    + '.btn:hover{background:color-mix(in srgb,' + AI + ' 18%,transparent);border-color:color-mix(in srgb,' + AI + ' 45%,transparent)}';
+  let SH = null; try { SH = new CSSStyleSheet(); SH.replaceSync(CSS); } catch (e) {}
+  /* re-checked every pass: the component may set its own adoptedStyleSheets after it renders, dropping ours */
+  function skin(b){ const r = b.shadowRoot; if (!r || !SH) return;
+    if (!r.adoptedStyleSheets.includes(SH)) r.adoptedStyleSheets = [...r.adoptedStyleSheets, SH]; }
+  function mount(){ document.querySelectorAll(SEL).forEach(h => { if (!h.querySelector(':scope > .mhd')) h.appendChild(make()); });
+    document.querySelectorAll('.mhd').forEach(skin); }
+  mount(); setInterval(mount, 1000);
+})();
+</script>
 </body>
 </html>

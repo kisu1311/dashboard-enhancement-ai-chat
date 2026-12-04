@@ -4393,12 +4393,12 @@ html[data-theme="light"] .aibtn{color:#6d28d9}
    ⚠️ ONE token: this is the sidebar column's width AND the floating card's width AND the
    padding `.shell` gives up. Drag the left grip to change it (writes `--ai-w` inline on
    <html>, which beats these queries); double-click the grip to come back here. */
-:root{--ai-w:420px}
-@media (max-width:1679px){ :root{--ai-w:408px} }
-@media (max-width:1536px){ :root{--ai-w:396px} }
-@media (max-width:1440px){ :root{--ai-w:384px} }
-@media (max-width:1366px){ :root{--ai-w:366px} }
-@media (max-width:1300px){ :root{--ai-w:348px} }
+:root{--ai-w:480px}   /* 420 -> 480 (request, 4 Dec 2026: answers wrapped too tightly) */
+@media (max-width:1679px){ :root{--ai-w:464px} }
+@media (max-width:1536px){ :root{--ai-w:452px} }
+@media (max-width:1440px){ :root{--ai-w:440px} }
+@media (max-width:1366px){ :root{--ai-w:420px} }
+@media (max-width:1300px){ :root{--ai-w:400px} }
 /* ══ ICON WEIGHT IN THIS PANEL — ONE NUMBER, DERIVED (request, 20 Aug 2026) ═════════════
    Reported as "all icons are very bad quality and not proper size and alignment". Measured
    before touching anything: 33 `stroke-width` declarations across the .ai* block ranging
@@ -5511,6 +5511,8 @@ html[data-theme="light"]{
    more than the within-item leading, which is what makes a wrapped list legible. */
 .aiab{font-size:13px;line-height:1.55;color:var(--text)}
 .aiab b{color:var(--white);font-weight:600}
+.aiwsx h4:first-child{margin-top:0}
+.aiwsx ul{list-style:disc;padding-left:18px}.aiwsx li{margin:0 0 6px}.aiwsx code.aiwhost{font-family:'JetBrains Mono',monospace;font-size:11.5px;padding:1px 5px;border-radius:4px;color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
 .aiab h4{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--white)}
 /* ⚠️ `ul.aiab` MATTERS AS WELL AS `.aiab ul` (fixed 20 Aug 2026: "remove double bullet
    point"). The agent's widget summary renders `<ul class="aiab">` — the list IS the answer
@@ -7416,6 +7418,66 @@ body.aidockr .aidockghost{display:block}
    typed one, which is why measuring one state only is not proof. */
 .aiinbox.typed .aisend:not(.aisndstop){background:var(--ai);color:var(--ai-fg);opacity:1}
 .aiinbox.typed .aisend:not(.aisndstop):hover{background:var(--ai-2)}
+/* the reasoning-depth pill and its menu — the Mira page's own (4 Dec 2026): the two chat boxes stay the same */
+.aipanel .aieff{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;box-sizing:border-box;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
+.aipanel .aieff:hover{border-color:var(--track)}
+.aieffb{display:inline-flex;align-items:flex-end;gap:2px;height:11px}
+.aieffb i{width:3px;border-radius:1px;background:var(--border)}
+.aieffb i:nth-child(1){height:5px}.aieffb i:nth-child(2){height:8px}.aieffb i:nth-child(3){height:11px}
+.aieffb i.on{background:var(--aib)}
+.aipanel #aiAuto[hidden]{display:none}
+#aiEff{position:fixed;z-index:200010;width:190px;padding:4px;box-sizing:border-box;border-radius:4px;background:var(--page-background-color);border:1px solid var(--border-color);box-shadow:0 8px 24px rgba(16,24,40,.16);color:var(--page-text-color);font:inherit}
+#aiEff button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border:0;border-radius:4px;background:transparent;color:var(--page-text-color);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+#aiEff button:hover{background:var(--dropdown-hover-background,var(--hover))}
+#aiEff button.on{font-weight:500}
+#aiEff .eb{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+#aiEff .eb i{width:3px;border-radius:1px;background:var(--border-color)}
+#aiEff .eb i.on{background:#8b5cf6}
+html[data-theme="light"] #aiEff .eb i.on{background:#7c3aed}
+#aiEff .ck{margin-left:auto;color:#8b5cf6}
+html[data-theme="light"] #aiEff .ck{color:#7c3aed}
+
+/* the + opens "Mira can search" — the same sources menu as the Mira page (4 Dec 2026): DS Popover tokens, obs-switch toggles */
+#aiSrc{position:fixed;z-index:200010;width:280px;padding:4px;box-sizing:border-box;border-radius:4px;background:var(--page-background-color);border:1px solid var(--border-color);box-shadow:0 8px 24px rgba(16,24,40,.16);color:var(--page-text-color);font:inherit}
+#aiSrc .srh{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--neutral-light)}
+#aiSrc .srh b{font-weight:500;text-transform:none;letter-spacing:0;font-size:12px}
+#aiSrc .srr{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:4px;background:transparent;color:var(--page-text-color);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+#aiSrc .srr:hover,#aiSrc .srm:hover{background:var(--dropdown-hover-background,var(--hover))}
+#aiSrc .srr obs-switch{pointer-events:none;flex:0 0 auto}   /* the DS on/off toggle, default size (the icon version was reverted, 4 Dec 2026) */
+#aiSrc .srn{flex:1 1 auto}
+#aiSrc .sri{flex:0 0 22px;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--page-text-color) 14%,transparent)}
+#aiSrc .sri.agno{background:#E8590C}#aiSrc .sri.github{background:#101828}#aiSrc .sri.notion{background:#344054}#aiSrc .sri.serviceops{background:#8b5cf6}
+#aiSrc .srm{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:4px;padding:10px;border:0;border-top:1px solid var(--border-color);background:transparent;color:var(--primary);font:inherit;font-size:13px;font-weight:500;cursor:pointer}   /* the DS link colour (text-primary) */
+
+/* ══ Mira chat box · option B (request, 4 Dec 2026, from the "Mira chat box — options" canvas) ══════════════════════
+   Context chips are violet tints with their ✕ always shown, the inherited time range is a dashed chip, + adds context,
+   an "@ to mention" hint sits before send, send is always on screen (grey and inert until there is text, AI accent
+   once there is), and focus draws a violet ring. The panel's own --ai is neutral (25 Aug), so option B's violet is its own
+   pair: the product AI violet #8b5cf6 dark / #7c3aed light (--chart-indigo's two values), ink a step lighter / darker. */
+.aipanel{--aib:#8b5cf6;--aib-h:#7c3aed;--aib-ink:#a78bfa}
+html[data-theme="light"] .aipanel{--aib:#7c3aed;--aib-h:#6d28d9;--aib-ink:#6d28d9}
+.aipanel .aictx{height:28px;padding:0 4px 0 8px;gap:6px;border-radius:6px;font-weight:500;
+  background:color-mix(in srgb,var(--aib) 10%,transparent);border:1px solid color-mix(in srgb,var(--aib) 22%,transparent);color:var(--aib-ink)}
+.aipanel .aictx .tic{color:currentColor!important}
+.aipanel .aictx button{width:20px!important;height:20px;margin:0!important;opacity:1!important;position:static!important;
+  display:inline-flex;align-items:center;justify-content:center;align-self:center;line-height:1;padding:0;top:auto!important;transform:none!important;border-radius:4px;background:transparent!important;color:inherit;font-size:11px}
+.aipanel .aictx button:hover{background:color-mix(in srgb,var(--aib) 16%,transparent)!important}
+.aictxtr{display:inline-flex;align-items:center;height:28px;padding:0 8px;box-sizing:border-box;border:1px dashed var(--track);
+  border-radius:6px;color:var(--text-dim);font-size:12px;flex:0 0 auto}
+.aipanel .aiplus{border-radius:8px;border:1px solid var(--border);background:transparent;width:32px;height:32px;flex:0 0 32px}
+.aipanel .aiplus svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.aibhint{margin-left:auto;font-size:12px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.aipanel .aiinrow .aisend{width:32px;height:32px;flex:0 0 32px;border-radius:8px;margin-left:auto}   /* send shows only once there is text, as on the Mira page (4 Dec 2026) */
+  background:var(--chip);color:var(--text-dim2,var(--text-dim));opacity:1;cursor:default}
+.aipanel .aiinbox.typed .aiinrow .aisend:not(.aisndstop),.aipanel .aiinrow .aisend.aisndstop{background:var(--aib);color:#fff;cursor:pointer}
+.aipanel .aiinbox.typed .aiinrow .aisend:not(.aisndstop):hover{background:var(--aib-h)}
+/* the chat box edge and corners from the DS text field (4 Dec 2026): solid 1px --field-border-color all round, 4px radius */
+.aipanel{--field-border-color:#2b394f}html[data-theme="light"] .aipanel{--field-border-color:#e3e8f2}   /* the DS token's two values - it is not declared at this panel's scope */
+.aipanel .aiinbox{border:1px solid var(--field-border-color);border-radius:4px;background:var(--card)}
+.aipanel .aiinbox::before,.aipanel .aiinbox::after{border-radius:4px}
+.aipanel .aiinbox:focus-within,.aipanel .aiinbox:hover:focus-within{border-color:color-mix(in srgb,var(--aib) 55%,transparent);
+  box-shadow:0 0 18px 4px color-mix(in srgb,var(--aib) 9%,transparent),0 0 42px 10px color-mix(in srgb,var(--aib) 4%,transparent)}   /* the Mira page's soft glow */
+
 .aisend:hover{background:var(--ai);color:var(--ai-fg)}
 .aisend:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ai-soft)}
 /* generating: the SAME control becomes stop, so the thing under your cursor is the thing
@@ -8525,6 +8587,7 @@ html[data-theme="light"] .mreai{--primary-button-bg:var(--ai);--primary-button-t
 .mdsw.mdswhl .mdsf{color:var(--sum-c,var(--neutral-light,var(--text-dim)))}
 .mdsw .mdsf.mdsfw{flex:0 0 auto;gap:7px;padding:8px 2px 0;font-size:11.5px;white-space:nowrap;min-width:0}
 .mdsfw .mdsfi{display:inline-grid;place-items:center;flex:0 0 auto}.mdsfw .mdsfi svg{width:11px;height:11px}
+.mdsfr.spin obs-icon{animation:hupspin .8s linear infinite}
 .mdsfw .mdsft{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.mdsfw .mdsfu{flex:0 0 auto;margin-left:auto}
 .mdsfw .mdsfr{flex:0 0 auto;display:inline-flex;align-items:center;margin:0 -4px 0 -2px;color:inherit}.mdsfw .mdsfr obs-icon{display:block}
 #cwModal.cwsum #cwSaveAdd{display:none}
@@ -13918,7 +13981,7 @@ html[data-theme="light"] #dpanel{--ds-primary:#111c2c;--ds-primary-alt:#1d2a3e;-
    stopped loading it — so the Formatting help modal fell back to the DS's LIGHT defaults in dark theme.
    Copied verbatim from setting.html (dark block, light block, the Inter/card re-point), selectors
    narrowed to the three elements on this page. Change one copy, change both. */
-#view-apm,#view-approval,#hupHost,#hupModal,#hupCfm,#hupToast,#hu3Md,#hupDown,#healthBody,#healthTabs,#hlxQMd,#hlxRsMd,#apvDrawer,#apvModal,#cwMdHelp,#gDelMd,#drawer-gedit,#cwModal,#grpBtn,#cplOv,#cplPolList,#cplDr,#cplPolDet,#cplPcView,#cplFacets,#view-dashboard,#wFullView,#cwFab,#cwFab2,#awDrawer,.highcharts-tooltip-container{
+#view-apm,#view-approval,#hupHost,#hupModal,#hupCfm,#hupToast,#hu3Md,#aiSrc,#aiEff,#hupDown,#healthBody,#healthTabs,#hlxQMd,#hlxRsMd,#apvDrawer,#apvModal,#cwMdHelp,#gDelMd,#drawer-gedit,#cwModal,#grpBtn,#cplOv,#cplPolList,#cplDr,#cplPolDet,#cplPcView,#cplFacets,#view-dashboard,#wFullView,#cwFab,#cwFab2,#awDrawer,.highcharts-tooltip-container{
 
   --action-dropdown-divider:rgba(255, 255, 255, 0.2);
   --action-dropdown-hover-bg:#172336;
@@ -14310,7 +14373,7 @@ html[data-theme="light"] #dpanel{--ds-primary:#111c2c;--ds-primary-alt:#1d2a3e;-
   --widget-box-shadow:#000;
   --widget-type-selector-border-color:'transparent';
 }
-html[data-theme="light"] #view-apm,html[data-theme="light"] #view-approval,html[data-theme="light"] #hupHost,html[data-theme="light"] #hupModal,html[data-theme="light"] #hupCfm,html[data-theme="light"] #hupToast,html[data-theme="light"] #hu3Md,html[data-theme="light"] #hupDown,html[data-theme="light"] #healthBody,html[data-theme="light"] #healthTabs,html[data-theme="light"] #hlxQMd,html[data-theme="light"] #hlxRsMd,html[data-theme="light"] #apvDrawer,html[data-theme="light"] #apvModal,html[data-theme="light"] #cwMdHelp,html[data-theme="light"] #gDelMd,html[data-theme="light"] #drawer-gedit,html[data-theme="light"] #cwModal,html[data-theme="light"] #grpBtn,html[data-theme="light"] #cplOv,html[data-theme="light"] #cplPolList,html[data-theme="light"] #cplDr,html[data-theme="light"] #cplPolDet,html[data-theme="light"] #cplPcView,html[data-theme="light"] #cplFacets,html[data-theme="light"] #view-dashboard,html[data-theme="light"] #wFullView,html[data-theme="light"] #cwFab,html[data-theme="light"] #cwFab2,html[data-theme="light"] #awDrawer,html[data-theme="light"] .highcharts-tooltip-container{
+html[data-theme="light"] #view-apm,html[data-theme="light"] #view-approval,html[data-theme="light"] #hupHost,html[data-theme="light"] #hupModal,html[data-theme="light"] #hupCfm,html[data-theme="light"] #hupToast,html[data-theme="light"] #hu3Md,html[data-theme="light"] #aiSrc,html[data-theme="light"] #aiEff,html[data-theme="light"] #hupDown,html[data-theme="light"] #healthBody,html[data-theme="light"] #healthTabs,html[data-theme="light"] #hlxQMd,html[data-theme="light"] #hlxRsMd,html[data-theme="light"] #apvDrawer,html[data-theme="light"] #apvModal,html[data-theme="light"] #cwMdHelp,html[data-theme="light"] #gDelMd,html[data-theme="light"] #drawer-gedit,html[data-theme="light"] #cwModal,html[data-theme="light"] #grpBtn,html[data-theme="light"] #cplOv,html[data-theme="light"] #cplPolList,html[data-theme="light"] #cplDr,html[data-theme="light"] #cplPolDet,html[data-theme="light"] #cplPcView,html[data-theme="light"] #cplFacets,html[data-theme="light"] #view-dashboard,html[data-theme="light"] #wFullView,html[data-theme="light"] #cwFab,html[data-theme="light"] #cwFab2,html[data-theme="light"] #awDrawer,html[data-theme="light"] .highcharts-tooltip-container{
   /* ⚠️ THE SELECTED ROW AND A HOVERED ROW WERE THE SAME COLOUR IN LIGHT THEME — a DS
      collision, and the reason two rail rows read as selected at once (reported 1 Sep 2026
      with a screenshot). `obs-side-menu` paints `.row.leaf.active` with
@@ -23225,7 +23288,7 @@ function sumHTML(w, gi, fit){
   const t = String(w.title || '').trim();
   return '<div class="mdsw mdswhl' + (w.align && w.align !== 'left' ? ' mdsctr' : '') + (fit ? ' mdsfit' : '') + '" style="' + sumSty(w) + '">' +
     (t ? '<div class="mdswt"><span class="mdswti">' + (typeof AI_SPARK === 'string' ? AI_SPARK : typeof MIRA_SPK === 'string' ? MIRA_SPK : '') + '</span><span>' + e(t) + '</span></div>' : '') +
-    (typeof mdsHTML === 'function' ? mdsHTML(gi, true, w.sumopt, w.sumPrompt) : '') + '</div>';
+    (typeof mdsHTML === 'function' ? mdsHTML(gi, true, w.sumopt, w.sumPrompt, undefined, w.readAt) : '') + '</div>';
 }
 function sumSty(w){
   if (typeof cwFtSizePx !== 'function') return '';
@@ -25703,8 +25766,9 @@ function renderCanvas(){
              memory group"). Scoped by board + group name; the AI summary is still in each widget's ⋮ menu. */
           /* dashState lives in a later <script> block: on the first render it is not declared yet (TDZ) */
           let noAi = false; try { noAi = dashState.cur === 'ui_pmg' && TABS[gi] === 'Memory'; } catch (e) {}
-          const dots = (true /* the ✦ left with Ask AI, 3 Dec 2026 */ || w.t==='freetext' || w.t==='aisum' || noAi ? ''
-              : `<span class="wai" data-tip="AI summary" onclick="event.stopPropagation();openWAI(${gi},${i})">${waiIcon()}</span>`) +
+          /* the ✦ is back as the Mira AI mark (request, 4 Dec 2026): it opens the Mira AI chat on this widget (openWAI) */
+          const dots = (w.t==='freetext' || w.t==='aisum' || noAi ? ''
+              : `<span class="wai" data-tip="Ask Mira AI about this widget" aria-label="Ask Mira AI" onclick="event.stopPropagation();openWAI(${gi},${i})">${waiIcon()}</span>`) +
             `<span class="wdots" data-tip="Widget actions" onclick="openWMenu(event,${gi},${i})">${ico('ellipsis-v','wdi')}</span>` +
             (editMode?`<span class="wremove" title="Remove" onclick="event.stopPropagation();curG=${gi};curW=${i};wRemove()">✕</span>`:'');
           const extra = w.t==='honey'? `<span class="wcount">${w.n} monitors</span>`:'';
@@ -29043,7 +29107,7 @@ function wSelect(w){
        Move to next group, Remove (#wMenu.wmtb hides the .wmtbx rows). The drag handle was removed on request: the
        whole widget is still draggable. */
     (m.t === 'aisum' ? '' : '<button class="wtbb" data-tip="Edit · change its data and style" aria-label="Edit widget" onclick="wTbAct(\'edit\')">' + wtbI('edit') + '</button>') +
-    (true /* Ask AI moved to the artifact, 3 Dec 2026 */ || ft || m.t === 'aisum' ? '' : '<button class="wtbb wtbai" data-tip="Mira AI · a plain-language summary of this widget" aria-label="AI summary" onclick="wTbAct(\'ai\')">' + waiIcon() + '</button>') +
+    (/* back as Mira AI, 4 Dec 2026 */ ft || m.t === 'aisum' ? '' : '<button class="wtbb wtbai" data-tip="Mira AI · ask about this widget" aria-label="Ask Mira AI" onclick="wTbAct(\'ai\')">' + waiIcon() + '</button>') +
     (m.t === 'aisum' ? '' : '<button class="wtbb" data-tip="Full screen · open it on its own" aria-label="Full screen" onclick="wTbAct(\'full\')">' + wtbI('full') + '</button>') +   /* not on the AI Summary (30 Nov 2026) */
     /* Clone moved into ⋮ and a Chart view button took its place (request, 19 Nov 2026) — shown only when the widget
        has other views it can be drawn as (wTbViews). */
@@ -29385,8 +29449,19 @@ document.addEventListener('mousedown', e => { const p = document.getElementById(
   if (p && p.classList.contains('on') && !e.target.closest('#wTbViewPop,#wTbViewBtn')) wTbViewClose(); }, true);
 /* Data sources from the toolbar: the same list wSumRefs builds, placed under the button that opened it */
 /* "Reference" in the widget's own footer, before "Updated 5 min ago" (request, 1 Dec 2026): the same list, under the link */
-function wSumRefsFoot(e, b){ e.stopPropagation(); b = b.closest('.mdsfr') || b.getRootNode().host || b; if (b.__t && Date.now() - b.__t < 300) return; b.__t = Date.now(); const wd = (b.closest('.widget') || (b.getRootNode().host || b).closest('.widget')); if (!wd) return; curG = +wd.dataset.g; curW = +wd.dataset.i;
-  const r = b.getBoundingClientRect(); wSumRefs({ stopPropagation(){} }, { left:r.left - 180, top:r.bottom + 4 }); }
+/* The footer's refresh button RE-READS the board and updates the summary in place (request, 4 Dec 2026: "when I click the
+   reference icon, reference the widgets and update the data — don't show this popup"). It used to open the list of the
+   widgets the summary was read from; that list is still on the selected-widget toolbar (wTbSumRefs). */
+function wSumAgo(t){ if (!t) return 'Updated 5 min ago'; const m = Math.floor((Date.now() - t) / 60000);
+  return m < 1 ? 'Updated just now' : 'Updated ' + m + ' min ago'; }
+function wSumRefsFoot(e, b){ e.stopPropagation();
+  /* the inline onclick is forwarded onto obs-button's INNER button, which also carries the host's class — so resolve the HOST
+     from the shadow root first, or closest('.mdsfr') matches the inner button and .widget is never found */
+  { const rn = b.getRootNode(); b = (rn && rn.host) ? rn.host : (b.closest('.mdsfr') || b); } if (b.__t && Date.now() - b.__t < 300) return; b.__t = Date.now();
+  const wd = b.closest('.widget'); if (!wd || b.classList.contains('spin')) return;
+  const g = +wd.dataset.g, i = +wd.dataset.i, w = WIDGETS[g] && WIDGETS[g][i]; if (!w) return;
+  b.classList.add('spin'); const u = wd.querySelector('.mdsfu'); if (u) u.textContent = 'Updating…';
+  setTimeout(() => { w.readAt = Date.now(); renderCanvas(); }, 900); }
 function wTbSumRefs(e){ e.stopPropagation(); wTbViewClose(); const r = e.currentTarget.getBoundingClientRect(); wtbLearnt();
   wSumRefs({ stopPropagation(){} }, { left:r.left - 180, top:r.bottom + 14 }); }
 function wTbMore(e){ e.stopPropagation(); wTbViewClose(); const r = e.currentTarget.getBoundingClientRect();
@@ -30377,7 +30452,17 @@ BOARDS['Mira AI summary dashboard'] = { tabs:[''], widgets:[[
         ['Interface Availability','down','cisco841.example.com','interface~status','Down','Thu, Dec 03, 2026 12:28:47 PM','interface availability']
       ].map((r, i) => ({ id:i, policy:r[0], sev:r[1], monitor:r[2], metric:r[3], value:r[4], obj:r[2], ts:r[5], tags:r[6], ack:'' })) } },
   { t:'hm', title:'Availability by Monitor', span:12, h:270, hm:{ grp:'Alert', style:'plain', shape:'hex', counts:true,
-      cells: Array.from({ length:25 }, (_, i) => ({ host:'monitor-' + String(i + 1).padStart(2, '0') + '.example.com', ip:'192.0.2.' + (40 + i), sev: i < 5 ? 'down' : 'clear' })) } }
+      /* named monitors with a type each (4 Dec 2026) so the widget's Mira AI answer can name what is down; scrubbed - no people's machines */
+      cells: [['laptop-ops-01.example.com','Windows','down'],['laptop-ops-02.example.com','Windows','down'],['bgp1.example.com','Router','down'],
+        ['juniper-switch.example.com','Switch','down'],['laptop-ops-03.example.com','Linux','down'],['customerdb.example.com','Database','down'],
+        ['esxi15.example.com','VMware ESXi','clear'],['esxi27.example.com','VMware ESXi','clear'],['vcenter.example.com','vCenter','clear'],
+        ['cisco841.example.com','Router','clear'],['core-sw-01.example.com','Switch','clear'],['fg-firewall.example.com','Firewall','clear'],
+        ['web-01.example.com','Linux','clear'],['web-02.example.com','Linux','clear'],['app-01.example.com','Linux','clear'],
+        ['ubuntu-ci.example.com','Linux','clear'],['ordersdb.example.com','Database','clear'],['postgres-01.example.com','Database','clear'],
+        ['redis-01.example.com','Database','clear'],['nas-01.example.com','Storage','clear'],['hpe-msa.example.com','Storage','clear'],
+        ['dns-01.example.com','Windows','clear'],['ad-01.example.com','Windows','clear'],['k8s-node-01.example.com','Kubernetes','clear'],
+        ['k8s-node-02.example.com','Kubernetes','clear'],['proxy-01.example.com','Linux','clear']]
+        .map((c, i) => ({ host:c[0], type:c[1], ip:'192.0.2.' + (40 + i), sev:c[2] })) } }
 ]] };
 const DASH_GROUPS = [
   { name:'PMG', items:[
@@ -30848,7 +30933,7 @@ function mdsPlainFit(sc, esc, gi, tr){
     (rows.length && rest > 0 ? '<p class="mds5ok"><obs-severity severity="clear"></obs-severity>The other ' + rest + ' widget' + (rest === 1 ? '' : 's') + ' look' + (rest === 1 ? 's' : '') + ' normal.</p>' : '') + '</div>';
 }
 const mdsHead = { g:-1 };
-function mdsHTML(g0, asWidget, opt, focus, refs){
+function mdsHTML(g0, asWidget, opt, focus, refs, readAt){
   const gi = g0 != null ? g0 : MDS.gi, sc = mdsScope(gi), esc = v => String(v).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
   const board = String((document.getElementById('dashTitle') || {}).textContent || 'this dashboard').trim();
   const name = gi < 0 ? board : (ungrouped ? board : (TABS[gi] || 'Group'));
@@ -30876,7 +30961,7 @@ function mdsHTML(g0, asWidget, opt, focus, refs){
   /* …and a footer is back on the widget in a new shape (request, 30 Nov 2026, later, with a reference): the AI mark,
      "AI-generated by Mira · may be inaccurate", and when it was last read at the right edge */
   if (asWidget) return '<div class="mdsb">' + body + '</div>' +
-    '<div class="mdsf mdsfw"><span class="mdsfi">' + (typeof AI_SPARK === 'string' ? AI_SPARK : '') + '</span><span class="mdsft">Summarised by Mira AI \u00b7 verify important details</span><span class="mdsfu">Updated 5 min ago</span><obs-button class="mdsfr" variant="transparent" size="small" squared data-tip="Reference · the widgets this summary was read from" aria-label="Reference" onclick="wSumRefsFoot(event,this)"><obs-icon name="reset" size="14" aria-hidden="true"></obs-icon></obs-button></div>';
+    '<div class="mdsf mdsfw"><span class="mdsfi">' + (typeof AI_SPARK === 'string' ? AI_SPARK : '') + '</span><span class="mdsft">Summarised by Mira AI \u00b7 verify important details</span><span class="mdsfu">' + wSumAgo(readAt) + '</span><obs-button class="mdsfr" variant="transparent" size="small" squared data-tip="Refresh · re-read the widgets and update this summary" aria-label="Refresh summary" onclick="wSumRefsFoot(event,this)"><obs-icon name="reset" size="14" aria-hidden="true"></obs-icon></obs-button></div>';
   const ch = MDS.chg ? '<div class="mdschg"><span>Updated</span>' + esc(MDS.chg) + '</div>' : '';
   return '<div class="mdshd"><span class="mdsmk">' + MIRA_SPK + '</span><div class="mdst"><b>' + (gi < 0 ? 'Dashboard summary' : 'Group summary') + '</b><small>' + esc(name) + ' \u00b7 Mira AI</small></div>' +
       '<span class="mdslive" data-tip="Re-reads the board whenever it changes"><i></i>Live</span><button class="mdsx" aria-label="Close" data-tip="Close">\u2715</button></div>' +
@@ -31031,8 +31116,56 @@ function openWAI(gi, i){
   });
 }
 /* the answer card — the SAME body the drawer painted, via `waiBodyHTML` */
+/* The Mira AI summary dashboard's widgets answer in four sections (request, 4 Dec 2026, with a supplied answer as the
+   reference): What It Shows · Current State · What It Tells You · Worth Adding — every figure and name read off the widget. */
+function aiWidgetSections(w){
+  const E = x => String(x).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
+  const C = h => '<code class="aiwhost">' + E(h) + '</code>';
+  const list = a => a.length < 2 ? a.join('') : a.length === 2 ? a[0] + ' and ' + a[1] : a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1];
+  const sec = (h, items, lead) => '<h4>' + h + '</h4>' + (lead ? '<p>' + lead + '</p>' : '') + (items ? '<ul>' + items.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '');
+  const range = (typeof trSelIdx === 'number' && trSelIdx >= 0 && TR_PRESETS[trSelIdx]) ? TR_PRESETS[trSelIdx][0].toLowerCase() : 'the selected range';
+  if (w.t === 'hm' && w.hm && w.hm.cells){
+    const cells = w.hm.cells, down = cells.filter(c => c.sev === 'down' || c.sev === 'critical'), up = cells.filter(c => !down.includes(c));
+    const types = a => [...new Set(a.map(c => c.type).filter(Boolean))];
+    return sec('What It Shows', null, '<b>' + E(w.title) + '</b> is an availability heatmap showing each monitor\u2019s latest availability state\u2014<b>UP</b> or <b>DOWN</b>\u2014for ' + range + '. It covers all monitors, one cell per monitor, and uses the most recent availability result rather than an average or a time trend.') +
+      sec('Current State', [
+        'The widget reports <b>' + cells.length + ' total</b> monitors.',
+        down.length ? (down.length > 1 ? 'Several' : 'One') + ' monitor' + (down.length > 1 ? 's are' : ' is') + ' currently <b>DOWN</b>: ' + list(down.map(c => C(c.host))) + '.' : 'No monitor is currently <b>DOWN</b>.',
+        'The remaining <b>' + up.length + '</b> are <b>UP</b>, including the ' + list(types(up).slice(0, 5)) + ' systems' + (down.length ? '; this is a mixed current state rather than an all-clear.' : '.')]) +
+      sec('What It Tells You', [
+        down.length ? 'The environment is not fully healthy: the DOWN monitors need investigation, especially the ' + list(types(down).filter(t => !/windows/i.test(t))) + ' systems among them.' : 'Every monitor answered its last check.',
+        'Because it uses the latest availability result, it shows current status but not how long anything has been down or whether the situation is improving.',
+        'It does not establish an outage trend or a historical availability percentage.']) +
+      sec('Worth Adding', [
+        'Add outage duration or last-state-change time beside each monitor, so responders can prioritise long-running failures over newly detected ones.',
+        'Add a companion availability-percentage chart over the last 24 hours or seven days to tell brief interruptions from persistent reliability problems.',
+        'Add filters or a breakdown by object type and vendor to separate infrastructure-wide issues from problems in one technology group.']);
+  }
+  if (w.ds && w.ds.rows){
+    const rows = w.ds.rows, n = s => rows.filter(r => r.sev === s).length;
+    const pol = [...new Set(rows.map(r => r.policy))], down = rows.filter(r => r.sev === 'down'), crit = rows.filter(r => r.sev === 'critical');
+    const sevs = [['down','down'],['critical','critical'],['major','major'],['warning','warning']].filter(x => n(x[0])).map(x => '<b>' + n(x[0]) + '</b> ' + x[1]);
+    return sec('What It Shows', null, '<b>' + E(w.title) + '</b> is a table of the alerts open right now, one row per alert: the policy that raised it, the monitor, the metric, its value and when it fired. It lists current alerts for ' + range + ', newest first.') +
+      sec('Current State', [
+        'The widget lists <b>' + rows.length + '</b> open alerts from <b>' + pol.length + '</b> policies: ' + list(sevs) + '.',
+        down.length ? '<b>Interface Availability</b> reports an interface down on ' + list(down.map(r => C(r.monitor))) + '.' : '',
+        crit.length ? list(crit.map(r => C(r.monitor))) + ' is at <b>' + E(crit[0].value) + '%</b> interface utilisation (' + E(crit[0].policy) + ').' : '',
+        'The rest are network latency alerts on ' + list(rows.filter(r => /Latency/.test(r.policy)).map(r => C(r.monitor))) + ', all well under a few milliseconds.'].filter(Boolean)) +
+      sec('What It Tells You', [
+        'The interface outages and the saturated firewall link are the alerts that affect traffic; start there.',
+        'The latency alerts fire on very small values, which points at a tight threshold rather than a real slowdown.',
+        'It shows what is open now, not how long each alert has been open or whether any has been acknowledged.']) +
+      sec('Worth Adding', [
+        'Add an alert-duration column so long-running alerts stand out from new ones.',
+        'Show the acknowledgement owner, so it is clear which alerts are already being worked.',
+        'Group rows by policy or monitor to collapse repeat alerts from the same source.']);
+  }
+  return '';
+}
 function aiWidgetAnswer(gi, i){
   const w = (WIDGETS[gi] || [])[i] || {};
+  const sx = (typeof dashState !== 'undefined' && dashState.cur === 'Mira AI summary dashboard') ? aiWidgetSections(w) : '';
+  if (sx) return { step:'Read the widget and what its data says', ic:'wand', title:'Widget summary', html:'<div class="aiwsx">' + sx + '</div>', fu:waiFor(w, gi).chips };
   return {
     step : 'Read the widget and what its numbers say',
     ic   : 'wand',
@@ -33357,6 +33490,50 @@ const AI_SEND_SVG = '<svg viewBox="0 0 24 24"><path d="M4 12l16-7-7 16-2-7-7-2Z"
    the size the old 22/24 rect was already painting. */
 const AI_STOP_SVG =
   '<svg viewBox="9 9 6 6"><rect x="9" y="9" width="6" height="6" rx="1"/></svg>';
+/* the composer's + opens "Mira can search" — the Mira page's sources menu, shared state (4 Dec 2026) */
+const AI_SRC = [['agno','agno','a',1],['github','GitHub','G',1],['notion','Notion','N',0],['serviceops','ServiceOps','S',0]];
+function aiSrcHTML(){ const on = AI_SRC.filter(x => x[3]).length;
+  return '<div class="srh"><span>Mira can search</span><b>' + on + ' of ' + AI_SRC.length + ' on</b></div>' +
+    AI_SRC.map((x, i) => '<button type="button" class="srr" role="switch" aria-checked="' + (x[3] ? 'true' : 'false') + '" onclick="aiSrcTog(' + i + ')">' +
+      '<span class="sri ' + x[0] + '" aria-hidden="true">' + x[2] + '</span><span class="srn">' + x[1] + '</span><obs-switch checked-text="ON" unchecked-text="OFF" aria-hidden="true" tabindex="-1"' + (x[3] ? ' checked' : '') + '></obs-switch></button>').join('') +
+    '<button type="button" class="srm" onclick="location.href=\'setting.html?from=index.html#st=Mira AI|My Connectors\'">Manage sources<span aria-hidden="true">→</span></button>'; }
+function aiSrcClose(){ const m = document.getElementById('aiSrc'); if (m) m.remove(); const b = document.getElementById('aiPlusBtn'); if (b) b.setAttribute('aria-expanded', 'false'); }
+function aiSrcTog(i){ AI_SRC[i][3] = AI_SRC[i][3] ? 0 : 1; const m = document.getElementById('aiSrc'); if (!m) return;
+  /* update in place - re-rendering rebuilt every obs-switch and the menu blinked (4 Dec 2026) */
+  const row = m.querySelectorAll('.srr')[i], on = !!AI_SRC[i][3]; row.setAttribute('aria-checked', on ? 'true' : 'false');
+  const sw = row.querySelector('obs-switch'); if (sw){ sw.checked = on; if (on) sw.setAttribute('checked', ''); else sw.removeAttribute('checked'); }
+  aiSwFix(m);
+  m.querySelector('.srh b').textContent = AI_SRC.filter(x => x[3]).length + ' of ' + AI_SRC.length + ' on'; }
+/* obs-switch with checked/unchecked text sizes to its label (ON 55px, OFF 59px), so the column jumped on every toggle (4 Dec 2026,
+   DS gap 91). One fixed width, adopted into each switch's shadow root. */
+let AI_SW_SH = null; try { AI_SW_SH = new CSSStyleSheet(); AI_SW_SH.replaceSync('.sw.labelled{width:60px;min-width:60px;box-sizing:border-box}'); } catch (e) {}
+function aiSwFix(root){ if (!AI_SW_SH || !root) return; root.querySelectorAll('obs-switch').forEach(x => { const r = x.shadowRoot; if (r && !r.adoptedStyleSheets.includes(AI_SW_SH)) r.adoptedStyleSheets = [...r.adoptedStyleSheets, AI_SW_SH]; }); }
+function aiSrcMenu(e){ if (e) e.stopPropagation(); if (document.getElementById('aiSrc')){ aiSrcClose(); return; }
+  const b = document.getElementById('aiPlusBtn'), m = document.createElement('div'); m.id = 'aiSrc'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Sources Mira can search');
+  m.innerHTML = aiSrcHTML(); document.body.appendChild(m);
+  /* placed again once the obs-switches have drawn - measured before that, the height is wrong and the menu floats high */
+  const place = () => { const r = b.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px'; m.style.top = Math.max(8, r.top - m.offsetHeight - 6) + 'px'; };
+  aiSwFix(m); [0, 50, 150, 400].forEach(ms => setTimeout(() => aiSwFix(m), ms));
+  place(); setTimeout(place, 0); setTimeout(place, 60); b.setAttribute('aria-expanded', 'true'); }
+document.addEventListener('mousedown', e => { const m = document.getElementById('aiSrc'); if (m && !m.contains(e.target) && !e.target.closest('#aiPlusBtn')) aiSrcClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('aiSrc')){ e.stopImmediatePropagation(); aiSrcClose(); } }, true);
+/* reasoning depth — the Mira page's Low … Max picker (4 Dec 2026), so both chat boxes carry the same controls */
+const AI_EFFS = ['Low','Medium','High','XHigh','Max']; let AI_EFF = 'Medium';
+function aiEffPaint(){ const b = document.getElementById('aiEffBtn'); if (!b) return; const lv = Math.min(3, AI_EFFS.indexOf(AI_EFF) + 1);
+  b.querySelector('.lbl').textContent = AI_EFF; b.querySelectorAll('.aieffb i').forEach((x, i) => x.classList.toggle('on', i < lv)); b.setAttribute('aria-label', 'Reasoning depth: ' + AI_EFF); }
+function aiEffClose(){ const m = document.getElementById('aiEff'); if (m) m.remove(); const b = document.getElementById('aiEffBtn'); if (b) b.setAttribute('aria-expanded', 'false'); }
+function aiEffPick(v){ AI_EFF = v; aiEffClose(); aiEffPaint(); }
+function aiEffMenu(e){ if (e) e.stopPropagation(); if (document.getElementById('aiEff')){ aiEffClose(); return; } if (typeof aiSrcClose === 'function') aiSrcClose();
+  const b = document.getElementById('aiEffBtn'), m = document.createElement('div'); m.id = 'aiEff'; m.setAttribute('role', 'menu');
+  m.innerHTML = AI_EFFS.map((v, k) => '<button type="button" role="menuitemradio" aria-checked="' + (v === AI_EFF) + '" class="' + (v === AI_EFF ? 'on' : '') + '" onclick="aiEffPick(\'' + v + '\')">' +
+    '<span class="eb" aria-hidden="true">' + [4,6,8,10,12].map((h, i) => '<i class="' + (i <= k ? 'on' : '') + '" style="height:' + h + 'px"></i>').join('') + '</span>' + v +
+    (v === AI_EFF ? '<span class="ck" aria-hidden="true">✓</span>' : '') + '</button>').join('');
+  document.body.appendChild(m);
+  const place = () => { const r = b.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px'; m.style.top = Math.max(8, r.top - m.offsetHeight - 6) + 'px'; };
+  place(); setTimeout(place, 0); setTimeout(place, 60); b.setAttribute('aria-expanded', 'true'); }
+document.addEventListener('mousedown', e => { const m = document.getElementById('aiEff'); if (m && !m.contains(e.target) && !e.target.closest('#aiEffBtn')) aiEffClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('aiEff')){ e.stopImmediatePropagation(); aiEffClose(); } }, true);
+setTimeout(aiEffPaint, 0);
 function aiSendOrStop(){ aiBusy ? aiStop() : aiSend(); }
 /* Stop ABANDONS — it is not Skip. Skip says "show me the answer now"; Stop says "don't".
    The in-flight trail or flow is dropped and the thread says so, with the two ways on the
@@ -33494,7 +33671,10 @@ function aiCtxBar(){
       '<span class="nm">' + aiEsc(c.n) + '</span>' +
       (floor ? '' :
         '<button title="Remove from context" onclick="aiCtxRemove(' + i + ')">✕</button>') +
-      '</span>').join('');
+      '</span>').join('') +
+    /* option B: the inherited time range as a dashed, non-removable chip */
+    (function(){ let t = ''; try { t = (typeof trSelIdx === 'number' && trSelIdx >= 0 && TR_PRESETS[trSelIdx]) ? TR_PRESETS[trSelIdx][0] : 'Custom range'; } catch (e) {}
+      return t ? '<span class="aictxtr" title="Time range — the dashboard\u2019s, changed from the header">' + aiEsc(t) + '</span>' : ''; })();
 }
 /* ══ THE CONTEXT BAR IS NEVER EMPTY ══════════════════════════════════════════════════
    Request, 24 Aug 2026: "when i remove the Application Performance & it no context then
@@ -34713,6 +34893,9 @@ function aiLayPaint(){
 function aiLayTog(ev){
   ev.stopPropagation();
   aiHdMenuClose();                       /* it is an action, so any open menu should go */
+  /* Full screen opens the Mira page itself, with its chat list collapsed (request, 4 Dec 2026). The in-panel full-screen
+     layout (aiLaySet('full')) is kept, unreferenced from here. */
+  if (aiLayCur && aiLayCur() !== 'full'){ location.href = 'mira.html?side=closed'; return; }
   aiLaySet(aiLayOther());
 }
 /* ⚠️ KEPT AND UNREFERENCED, the way `aiScopeMenu` and `iFocus` are — the moment a third
@@ -37987,7 +38170,7 @@ sbNotifBind();    /* the notification card's own hover grace period — see sbNo
          18 Aug 2026). #aiCtx and #aiAuto used to sit outside it, above and below. -->
     <div class="aiinbox">
       <div class="aictxbar" id="aiCtx"></div>
-      <textarea id="aiIn" rows="1" placeholder="Ask, build and act — type @ to add context" oninput="aiMentIn(this)" onkeydown="aiKey(event)"></textarea>
+      <textarea id="aiIn" rows="1" placeholder="Ask Mira about an alert, a host, or a change…" oninput="aiMentIn(this)" onkeydown="aiKey(event)"></textarea>
       <div class="aiinrow">
         <!-- ⚠️ THE LEADING CONTROL IS AN @, AND IT HAS NO MENU (request, 21 Aug 2026:
              "the context will show only as @ — remove the + icon"). It went paperclip →
@@ -38000,14 +38183,18 @@ sbNotifBind();    /* the notification card's own hover grace period — see sbNo
              into the composer first, which is what keeps the list filterable — see its own
              note. Opening the list with nothing typed looks right and dies on the first
              keystroke. -->
-        <button class="aiplus" id="aiPlusBtn" data-tip="Mention dashboards, monitors or modules"
-          onclick="aiPlusCtx()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg></button>
+        <!-- Mira chat box option B (request, 4 Dec 2026, from the "Mira chat box — options" canvas): + adds context, an
+             "@ to mention" hint sits before send, and send stays on screen, grey until there is text. -->
+        <button class="aiplus" id="aiPlusBtn" data-tip="Sources Mira can search" aria-label="Sources Mira can search" aria-haspopup="dialog" aria-expanded="false"
+          onclick="aiSrcMenu(event)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
         <!-- Auto-approve belongs with the send button: it decides what happens when you
              press it, so it reads next to the thing it changes. -->
         <!-- ⚠️ a BUTTON, not a switch (annotation + reference, 19 Aug 2026 — Notion shows
              the mode as a plain word beside send). The toggle pill with its knob was the
              heaviest thing in the control row for a setting that is off by default. -->
-        <button class="aiauto" id="aiAuto" onclick="aiToggleAuto()"
+        <!-- the Mira page's reasoning-depth pill, so the two chat boxes match (4 Dec 2026); Auto is hidden below -->
+        <button class="aieff" id="aiEffBtn" type="button" aria-haspopup="menu" aria-expanded="false" onclick="aiEffMenu(event)" data-tip="Reasoning depth"><span class="aieffb" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span><span class="lbl">Medium</span></button>
+        <button class="aiauto" hidden id="aiAuto" onclick="aiToggleAuto()"
           data-tip="Auto-approve  run safe actions without asking each time"><span class="lbl">Auto</span></button>
         <!-- ⚠️ DICTATION'S BUTTON WAS REMOVED (request, 21 Aug 2026). The whole `aiDic*`
              engine is KEPT AND UNREFERENCED — `aiDicTog` / `aiDicStart` / `aiDicStop` and
@@ -49046,5 +49233,43 @@ renderHealthBody();   /* init() painted Health before this block existed */
 })();
 </script>
 <script src="_ds/colresize.js"></script><script src="_ds/card-hover.js"></script>   <!-- adjustable column widths, every table (5 Nov 2026) -->
+<!-- ✦ Mira in every module's first header, right end (request, 4 Dec 2026) — opens the Mira AI chat panel (aiOpen). One
+     block, copied into index / setting / apm / topology / topology2: it finds each view's first header and appends the
+     button once. DS: obs-button + obs-ai-mark; the brand-ramp border is the rail tile's own, adopted into its shadow root below. -->
+<style id="mhd-css">
+.mhd{flex:0 0 auto;margin-left:auto}
+.mnhd .mhd{margin-right:8px}
+.pagehead.lhd .mhd{margin-left:8px}   /* beside the ⋮ square: the squares' own 8px gap */
+.mnhd > .mntabs{min-width:0}
+.mhd obs-ai-mark{margin-right:0;display:inline-flex}
+</style>
+<script>
+(function(){
+  const SEL = '.view > .pagehead, .view > .mnhd, .view > .cplhd, .view > .apxhd, #lxMod > .lxhead';
+  function make(){
+    const b = document.createElement('obs-button');
+    b.className = 'mhd'; b.setAttribute('variant', 'default'); b.setAttribute('aria-label', 'Open Mira AI');
+    b.setAttribute('data-tip', 'Mira AI — ask, build and act');
+    b.innerHTML = '<obs-ai-mark size="16" aria-hidden="true"></obs-ai-mark>Mira';
+    let t = 0; b.addEventListener('click', e => { e.stopPropagation(); if (Date.now() - t < 300) return; t = Date.now(); if (typeof aiOpen === 'function') aiOpen(); });
+    return b;
+  }
+  /* the brand-ramp border (the rail tile's own) lives inside the button's shadow root — adopted directly, so this block
+     needs no page-level hook */
+  /* Soft tint (request, 4 Dec 2026, with a supplied "A · Soft tint" option as the reference): 32px tall, 8px radius, a soft
+     violet fill and a softer violet border, a deeper tint on hover. The gradient star and the ink are unchanged. */
+  const AI = 'var(--ai,#8b5cf6)', INK = 'var(--lh-btn-ink,var(--page-text-color,var(--text)))';
+  const CSS = '.btn{box-sizing:border-box;height:32px;min-height:32px;padding:0 12px;gap:6px;border-radius:8px;font-weight:500;'
+    + 'border:1px solid color-mix(in srgb,' + AI + ' 32%,transparent);background:color-mix(in srgb,' + AI + ' 10%,transparent);color:' + INK + '}'
+    + '.btn:hover{background:color-mix(in srgb,' + AI + ' 18%,transparent);border-color:color-mix(in srgb,' + AI + ' 45%,transparent)}';
+  let SH = null; try { SH = new CSSStyleSheet(); SH.replaceSync(CSS); } catch (e) {}
+  /* re-checked every pass: the component may set its own adoptedStyleSheets after it renders, dropping ours */
+  function skin(b){ const r = b.shadowRoot; if (!r || !SH) return;
+    if (!r.adoptedStyleSheets.includes(SH)) r.adoptedStyleSheets = [...r.adoptedStyleSheets, SH]; }
+  function mount(){ document.querySelectorAll(SEL).forEach(h => { if (!h.querySelector(':scope > .mhd')) h.appendChild(make()); });
+    document.querySelectorAll('.mhd').forEach(skin); }
+  mount(); setInterval(mount, 1000);
+})();
+</script>
 </body>
 </html>
